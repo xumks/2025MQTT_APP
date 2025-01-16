@@ -7,13 +7,171 @@
     android:layout_height="match_parent"
     tools:context=".MainActivity">
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Hello World!"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
+    <!-- Ultrasound Image for Front -->
+    <ImageView
+        android:id="@+id/csb_f"
+        android:layout_width="100dp"
+        android:layout_height="100dp"
+        android:src="@drawable/csb_f"
+        android:contentDescription="Front Ultrasound"
+        app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginTop="16dp" />
+
+    <!-- Ultrasound Image for Left -->
+    <ImageView
+        android:id="@+id/csb_z"
+        android:layout_width="100dp"
+        android:layout_height="100dp"
+        android:src="@drawable/csb_z"
+        android:contentDescription="Left Ultrasound"
+        app:layout_constraintTop_toBottomOf="@id/csb_f"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/csb_y"
+        android:layout_marginTop="16dp" />
+
+    <!-- Ultrasound Image for Right -->
+    <ImageView
+        android:id="@+id/csb_y"
+        android:layout_width="100dp"
+        android:layout_height="100dp"
+        android:src="@drawable/csb_y"
+        android:contentDescription="Right Ultrasound"
+        app:layout_constraintTop_toBottomOf="@id/csb_f"
+        app:layout_constraintStart_toEndOf="@id/csb_z"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginTop="16dp" />
+
+    <!-- Environment Light Section -->
+    <LinearLayout
+        android:id="@+id/lightIntensityBox"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:background="@drawable/box_background"
+        android:padding="16dp"
+        app:layout_constraintTop_toBottomOf="@id/csb_y"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginTop="16dp">
+
+        <!-- Light Icon Image -->
+        <ImageView
+            android:id="@+id/lightIcon"
+            android:layout_width="50dp"
+            android:layout_height="50dp"
+            android:src="@drawable/light"
+            android:contentDescription="Light Icon"
+            android:layout_marginEnd="8dp" />
+
+        <!-- Light Intensity Text -->
+        <TextView
+            android:id="@+id/lightIntensityText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Light Intensity: 80%"
+            android:textSize="16sp"
+            android:layout_gravity="center_vertical" />
+    </LinearLayout>
+
+    <!-- LED Light Section -->
+    <LinearLayout
+        android:id="@+id/ledLightBox"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:background="@drawable/box_background"
+        android:padding="16dp"
+        app:layout_constraintTop_toBottomOf="@id/lightIntensityBox"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginTop="16dp">
+
+        <!-- LED Light Icon Image -->
+        <ImageView
+            android:id="@+id/ledIcon"
+            android:layout_width="50dp"
+            android:layout_height="50dp"
+            android:src="@drawable/dengpao"
+            android:contentDescription="LED Light Icon"
+            android:layout_marginEnd="8dp" />
+
+        <!-- LED Brightness Text -->
+        <TextView
+            android:id="@+id/ledBrightnessText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="LED Brightness: 75%"
+            android:textSize="16sp"
+            android:layout_gravity="center_vertical" />
+    </LinearLayout>
+
+    <!-- SOS Section -->
+    <LinearLayout
+        android:id="@+id/sosBox"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:background="@drawable/box_background"
+        android:padding="16dp"
+        app:layout_constraintTop_toBottomOf="@id/ledLightBox"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginTop="16dp">
+
+        <!-- SOS Icon Image -->
+        <ImageView
+            android:id="@+id/sosIcon"
+            android:layout_width="50dp"
+            android:layout_height="50dp"
+            android:src="@drawable/icon_sos"
+            android:contentDescription="SOS Icon"
+            android:layout_marginEnd="8dp" />
+
+        <!-- SOS Phone Number Input -->
+        <EditText
+            android:id="@+id/phoneNumberInput"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:hint="Enter Phone Number"
+            android:inputType="phone"
+            android:textSize="16sp"
+            android:layout_gravity="center_vertical"
+            android:layout_marginEnd="8dp"
+            android:layout_weight="1"/>
+    </LinearLayout>
+
+    <!-- Latitude and Longitude Section -->
+    <LinearLayout
+        android:id="@+id/locationBox"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:background="@drawable/box_background"
+        android:padding="16dp"
+        app:layout_constraintTop_toBottomOf="@id/sosBox"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginTop="16dp">
+
+        <!-- Latitude and Longitude Icon Image -->
+        <ImageView
+            android:id="@+id/locationIcon"
+            android:layout_width="50dp"
+            android:layout_height="50dp"
+            android:src="@drawable/jinweidu"
+            android:contentDescription="Location Icon"
+            android:layout_marginEnd="8dp" />
+
+        <!-- Latitude and Longitude Text -->
+        <TextView
+            android:id="@+id/locationText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Lat: 34.0522, Long: -118.2437"
+            android:textSize="16sp"
+            android:layout_gravity="center_vertical" />
+    </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>
