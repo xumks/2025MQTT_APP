@@ -8,8 +8,9 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Message;
 import android.telephony.SmsManager;
-import android.widget.Button;
-import android.widget.EditText;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -45,39 +46,44 @@ public class MainActivity extends AppCompatActivity {
     private MqttConnectOptions options;
     private ScheduledExecutorService scheduler;
 
+    // UI components
+    private ImageView csbF, csbZ, csbY;
+    private TextView lightIntensityText, ledBrightnessText;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-
-        // 初始化 MQTT
+        // Initialize MQTT
         init();
         startReconnect();
 
-        // 创建 Handler 来处理消息
+        // Initialize UI components
+        csbF = findViewById(R.id.csb_f);
+        csbZ = findViewById(R.id.csb_z);
+        csbY = findViewById(R.id.csb_y);
+        lightIntensityText = findViewById(R.id.lightIntensityText);
+        ledBrightnessText = findViewById(R.id.ledBrightnessText);
+
+        // Create Handler to handle MQTT messages
         handler = new Handler(msg -> {
             switch (msg.what) {
-                case 3: // 收到 MQTT 消息
+                case 3: // Received MQTT message
                     String receivedMessage = msg.obj.toString();
-                    // 解析接收到的消息
+                    // Parse received message
                     try {
                         JSONObject jsonObject = new JSONObject(receivedMessage);
-                        if (jsonObject.has("SOS")) {
-                            String sosValue = jsonObject.getString("SOS");
-                            if ("1".equals(sosValue)) {
-                                handleSOS();
-                            }
-                        }
+                        handleReceivedData(jsonObject);
                     } catch (Exception e) {
                         e.printStackTrace();
                     }
                     break;
-                case 30: // MQTT 连接失败
-                    Toast.makeText(MainActivity.this, "连接失败", Toast.LENGTH_SHORT).show();
+                case 30: // MQTT connection failed
+                    Toast.makeText(MainActivity.this, "Connection failed", Toast.LENGTH_SHORT).show();
                     break;
-                case 31: // MQTT 连接成功
-                    Toast.makeText(MainActivity.this, "连接成功", Toast.LENGTH_SHORT).show();
+                case 31: // MQTT connection succeeded
+                    Toast.makeText(MainActivity.this, "Connection successful", Toast.LENGTH_SHORT).show();
                     try {
                         client.subscribe(mqttSubTopic, 2);
                     } catch (MqttException e) {
@@ -102,12 +108,12 @@ public class MainActivity extends AppCompatActivity {
             client.setCallback(new MqttCallback() {
                 @Override
                 public void connectionLost(Throwable cause) {
-                    System.out.println("MQTT 连接丢失");
+                    System.out.println("MQTT connection lost");
                 }
 
                 @Override
                 public void deliveryComplete(IMqttDeliveryToken token) {
-                    System.out.println("消息发送成功");
+                    System.out.println("Message delivery complete");
                 }
 
                 @Override
@@ -130,13 +136,13 @@ public class MainActivity extends AppCompatActivity {
                 if (!client.isConnected()) {
                     client.connect(options);
                     Message msg = new Message();
-                    msg.what = 31; // 连接成功
+                    msg.what = 31; // Connection successful
                     handler.sendMessage(msg);
                 }
             } catch (Exception e) {
                 e.printStackTrace();
                 Message msg = new Message();
-                msg.what = 30; // 连接失败
+                msg.what = 30; // Connection failed
                 handler.sendMessage(msg);
             }
         }).start();
@@ -151,33 +157,62 @@ public class MainActivity extends AppCompatActivity {
         }, 0, 10, TimeUnit.SECONDS);
     }
 
-    private void publishMessage(String topic, String messageContent) {
-        if (client == null || !client.isConnected()) {
-            return;
-        }
-        MqttMessage message = new MqttMessage();
-        message.setPayload(messageContent.getBytes());
+    private void handleReceivedData(JSONObject jsonObject) {
         try {
-            client.publish(topic, message);
-        } catch (MqttException e) {
+            // Handle ultrasound images
+            String csbFStatus = jsonObject.optString("csb_f", "0");
+            String csbZStatus = jsonObject.optString("csb_z", "0");
+            String csbYStatus = jsonObject.optString("csb_y", "0");
+
+            if ("1".equals(csbFStatus)) {
+                csbF.setImageResource(R.drawable.csb_f1);
+            } else {
+                csbF.setImageResource(R.drawable.csb_f);
+            }
+
+            if ("1".equals(csbZStatus)) {
+                csbZ.setImageResource(R.drawable.csb_z1);
+            } else {
+                csbZ.setImageResource(R.drawable.csb_z);
+            }
+
+            if ("1".equals(csbYStatus)) {
+                csbY.setImageResource(R.drawable.csb_y1);
+            } else {
+                csbY.setImageResource(R.drawable.csb_y);
+            }
+
+            // Handle light intensity
+            String guangxian = jsonObject.optString("guangxian", "0");
+            lightIntensityText.setText("Light Intensity: " + guangxian + "%");
+
+            // Handle LED brightness
+            String sengguang = jsonObject.optString("sengguang", "0");
+            ledBrightnessText.setText("LED Brightness: " + sengguang + "%");
+
+            // Handle SOS
+            String sosValue = jsonObject.optString("SOS", "0");
+            if ("1".equals(sosValue)) {
+                handleSOS();
+            }
+        } catch (Exception e) {
             e.printStackTrace();
         }
     }
 
-    // 处理 SOS 请求，发送短信并拨打电话
     private void handleSOS() {
-        // 发送短信
+        // Send SMS
         if (ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED) {
             SmsManager smsManager = SmsManager.getDefault();
-            smsManager.sendTextMessage("15626109196", null, "S0S", null, null);
-            runOnUiThread(() -> Toast.makeText(MainActivity.this, "短信已发送", Toast.LENGTH_SHORT).show());
+            smsManager.sendTextMessage("15626109196", null, "SOS", null, null);
+            runOnUiThread(() -> Toast.makeText(MainActivity.this, "SMS sent", Toast.LENGTH_SHORT).show());
 
-            // 拨打电话
+            // Make a phone call
             if (ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED) {
                 Intent callIntent = new Intent(Intent.ACTION_CALL);
                 callIntent.setData(Uri.parse("tel:15626109196"));
                 startActivity(callIntent);
-                runOnUiThread(() -> Toast.makeText(MainActivity.this, "正在拨打电话...", Toast.LENGTH_SHORT).show());
+                runOnUiThread(() -> Toast.makeText(MainActivity.this, "Calling...", Toast.LENGTH_SHORT).show());
             } else {
                 ActivityCompat.requestPermissions(MainActivity.this, new String[]{Manifest.permission.CALL_PHONE}, 1);
             }
