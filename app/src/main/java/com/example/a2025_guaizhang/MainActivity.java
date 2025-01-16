@@ -239,3 +239,13 @@ public class MainActivity extends AppCompatActivity {
     }
 
 }
+
+//***********下位机传过来的数据格式***********/
+//{
+//    "csb_f": "1",
+//    "csb_z": "0",
+//    "csb_y": "0",
+//    "guangxian": "70",
+//    "sengguang": "30",
+//    "SOS": "0"
+//}
