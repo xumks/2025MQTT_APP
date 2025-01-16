@@ -8,6 +8,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Message;
 import android.telephony.SmsManager;
+import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -201,18 +202,34 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void handleSOS() {
-        // Send SMS
+        // 获取输入框中的电话号码
+        EditText phoneNumberInput = findViewById(R.id.phoneNumberInput);
+        String phoneNumber = phoneNumberInput.getText().toString().trim();
+
+        // 获取SOS图标的 ImageView
+        ImageView sosIcon = findViewById(R.id.sosIcon);
+
+        // 检查电话号码是否有效
+        if (phoneNumber.isEmpty()) {
+            Toast.makeText(MainActivity.this, "请输入有效的电话号码", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        // 更新SOS图标
+        sosIcon.setImageResource(R.drawable.icon_sos1);  // 更新为 SOS 图标
+
+        // 发送短信
         if (ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED) {
             SmsManager smsManager = SmsManager.getDefault();
-            smsManager.sendTextMessage("15626109196", null, "SOS", null, null);
-            runOnUiThread(() -> Toast.makeText(MainActivity.this, "SMS sent", Toast.LENGTH_SHORT).show());
+            smsManager.sendTextMessage(phoneNumber, null, "SOS", null, null);
+            runOnUiThread(() -> Toast.makeText(MainActivity.this, "短信已发送", Toast.LENGTH_SHORT).show());
 
-            // Make a phone call
+            // 拨打电话
             if (ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED) {
                 Intent callIntent = new Intent(Intent.ACTION_CALL);
-                callIntent.setData(Uri.parse("tel:15626109196"));
+                callIntent.setData(Uri.parse("tel:" + phoneNumber));
                 startActivity(callIntent);
-                runOnUiThread(() -> Toast.makeText(MainActivity.this, "Calling...", Toast.LENGTH_SHORT).show());
+                runOnUiThread(() -> Toast.makeText(MainActivity.this, "正在拨打电话...", Toast.LENGTH_SHORT).show());
             } else {
                 ActivityCompat.requestPermissions(MainActivity.this, new String[]{Manifest.permission.CALL_PHONE}, 1);
             }
@@ -220,4 +237,5 @@ public class MainActivity extends AppCompatActivity {
             ActivityCompat.requestPermissions(MainActivity.this, new String[]{Manifest.permission.SEND_SMS}, 1);
         }
     }
+
 }
