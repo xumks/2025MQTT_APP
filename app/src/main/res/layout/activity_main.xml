@@ -169,7 +169,7 @@
             android:id="@+id/locationText"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Lat: 34.0522, Long: -118.2437"
+            android:text="Lat: 109.0935, Long: 34.226"
             android:textSize="16sp"
             android:layout_gravity="center_vertical" />
     </LinearLayout>
