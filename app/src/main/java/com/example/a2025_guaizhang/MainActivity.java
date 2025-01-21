@@ -221,7 +221,7 @@ public class MainActivity extends AppCompatActivity {
         // 发送短信
         if (ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED) {
             SmsManager smsManager = SmsManager.getDefault();
-            smsManager.sendTextMessage(phoneNumber, null, "SOS", null, null);
+            smsManager.sendTextMessage(phoneNumber, null, "您好，我是AAA，目前我正使用智能导盲拐杖，并遇到了紧急情况。可能由于视力障碍，我无法自行处理当前状况，急需您的帮助。请尽快与我联系或前往上述位置。", null, null);
             runOnUiThread(() -> Toast.makeText(MainActivity.this, "短信已发送", Toast.LENGTH_SHORT).show());
 
             // 拨打电话
