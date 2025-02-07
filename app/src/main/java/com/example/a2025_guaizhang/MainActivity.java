@@ -39,7 +39,7 @@ public class MainActivity extends AppCompatActivity {
     private String userName = "emqx";
     private String passWord = "public";
     private String mqttId = "mqttdemo111";
-    private String mqttSubTopic = "12345";
+    private String mqttSubTopic = "zngz";
     private String mqttPubTopic = "1234";
 
     private Handler handler;
