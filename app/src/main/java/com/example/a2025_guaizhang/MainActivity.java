@@ -10,7 +10,6 @@ import android.os.Message;
 import android.telephony.SmsManager;
 import android.widget.EditText;
 import android.widget.ImageView;
-import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -165,31 +164,17 @@ public class MainActivity extends AppCompatActivity {
             String csbZStatus = jsonObject.optString("csb_z", "0");
             String csbYStatus = jsonObject.optString("csb_y", "0");
 
-            if ("1".equals(csbFStatus)) {
-                csbF.setImageResource(R.drawable.csb_f1);
-            } else {
-                csbF.setImageResource(R.drawable.csb_f);
-            }
-
-            if ("1".equals(csbZStatus)) {
-                csbZ.setImageResource(R.drawable.csb_z1);
-            } else {
-                csbZ.setImageResource(R.drawable.csb_z);
-            }
-
-            if ("1".equals(csbYStatus)) {
-                csbY.setImageResource(R.drawable.csb_y1);
-            } else {
-                csbY.setImageResource(R.drawable.csb_y);
-            }
+            updateCSBImage(csbF, csbFStatus, R.drawable.csb_f, R.drawable.csb_f1);
+            updateCSBImage(csbZ, csbZStatus, R.drawable.csb_z, R.drawable.csb_z1);
+            updateCSBImage(csbY, csbYStatus, R.drawable.csb_y, R.drawable.csb_y1);
 
             // Handle light intensity
             String guangxian = jsonObject.optString("guangxian", "0");
-            lightIntensityText.setText("Light Intensity: " + guangxian + "%");
+            lightIntensityText.setText("环境光强度百分比: " + guangxian + "%");
 
             // Handle LED brightness
             String sengguang = jsonObject.optString("sengguang", "0");
-            ledBrightnessText.setText("LED Brightness: " + sengguang + "%");
+            ledBrightnessText.setText("照明灯光强度等级: " + sengguang);
 
             // Handle SOS
             String sosValue = jsonObject.optString("SOS", "0");
@@ -198,6 +183,14 @@ public class MainActivity extends AppCompatActivity {
             }
         } catch (Exception e) {
             e.printStackTrace();
+        }
+    }
+
+    private void updateCSBImage(ImageView imageView, String status, int defaultImage, int activeImage) {
+        if ("1".equals(status)) {
+            imageView.setImageResource(activeImage);
+        } else {
+            imageView.setImageResource(defaultImage);
         }
     }
 
@@ -220,32 +213,40 @@ public class MainActivity extends AppCompatActivity {
 
         // 发送短信
         if (ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED) {
-            SmsManager smsManager = SmsManager.getDefault();
-            smsManager.sendTextMessage(phoneNumber, null, "您好，我是AAA，目前我正使用智能导盲拐杖，并遇到了紧急情况。可能由于视力障碍，我无法自行处理当前状况，急需您的帮助。请尽快与我联系或前往上述位置。", null, null);
-            runOnUiThread(() -> Toast.makeText(MainActivity.this, "短信已发送", Toast.LENGTH_SHORT).show());
+            sendSMS(phoneNumber);
 
-            // 拨打电话
-            if (ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED) {
-                Intent callIntent = new Intent(Intent.ACTION_CALL);
-                callIntent.setData(Uri.parse("tel:" + phoneNumber));
-                startActivity(callIntent);
-                runOnUiThread(() -> Toast.makeText(MainActivity.this, "正在拨打电话...", Toast.LENGTH_SHORT).show());
-            } else {
-                ActivityCompat.requestPermissions(MainActivity.this, new String[]{Manifest.permission.CALL_PHONE}, 1);
-            }
+//            // 拨打电话
+//            if (ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED) {
+//                makePhoneCall(phoneNumber);
+//            } else {
+//                ActivityCompat.requestPermissions(MainActivity.this, new String[]{Manifest.permission.CALL_PHONE}, 1);
+//            }
         } else {
             ActivityCompat.requestPermissions(MainActivity.this, new String[]{Manifest.permission.SEND_SMS}, 1);
         }
     }
 
+    private void sendSMS(String phoneNumber) {
+        SmsManager smsManager = SmsManager.getDefault();
+        smsManager.sendTextMessage(phoneNumber, null, "您好，我是AAA，目前遇到了紧急情况，我无法自行处理，急需你的帮助", null, null);
+//        smsManager.sendTextMessage(phoneNumber, null, "sos", null, null);
+        runOnUiThread(() -> Toast.makeText(MainActivity.this, "短信已发送", Toast.LENGTH_SHORT).show());
+    }
+
+    private void makePhoneCall(String phoneNumber) {
+        Intent callIntent = new Intent(Intent.ACTION_CALL);
+        callIntent.setData(Uri.parse("tel:" + phoneNumber));
+        startActivity(callIntent);
+        runOnUiThread(() -> Toast.makeText(MainActivity.this, "正在拨打电话...", Toast.LENGTH_SHORT).show());
+    }
 }
 
-//***********下位机传过来的数据格式***********/
+
 //{
-//    "csb_f": "1",
-//    "csb_z": "0",
-//    "csb_y": "0",
-//    "guangxian": "70",
-//    "sengguang": "30",
-//    "SOS": "0"
+//        "csb_f": "1",
+//        "csb_z": "0",
+//        "csb_y": "0",
+//        "guangxian": "70",
+//        "sengguang": "30",
+//        "SOS": "1"
 //}

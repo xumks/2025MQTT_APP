@@ -70,7 +70,7 @@
             android:id="@+id/lightIntensityText"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Light Intensity: 80%"
+            android:text="环境光强度百分比: 80%"
             android:textSize="16sp"
             android:layout_gravity="center_vertical" />
     </LinearLayout>
@@ -102,7 +102,7 @@
             android:id="@+id/ledBrightnessText"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="LED Brightness: 75%"
+            android:text="照明灯光强度等级: --"
             android:textSize="16sp"
             android:layout_gravity="center_vertical" />
     </LinearLayout>
