@@ -1,3 +1,3 @@
 <resources>
-    <string name="app_name">基于STM32的智能盲人拐杖的设计与应用</string>
+    <string name="app_name" translatable="false">基于STM32的智能盲人拐杖的设计与应用</string>
 </resources>

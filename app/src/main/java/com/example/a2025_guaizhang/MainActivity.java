@@ -11,6 +11,7 @@ import android.telephony.SmsManager;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.TextView;
+import android.widget.Button;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -38,8 +39,8 @@ public class MainActivity extends AppCompatActivity {
     private String userName = "emqx";
     private String passWord = "public";
     private String mqttId = "mqttdemo111";
-    private String mqttSubTopic = "zngz";
-    private String mqttPubTopic = "1234";
+    private String mqttSubTopic = "znjsq";
+    private String mqttPubTopic = "znjsq";
 
     private Handler handler;
     private MqttClient client;
@@ -47,8 +48,10 @@ public class MainActivity extends AppCompatActivity {
     private ScheduledExecutorService scheduler;
 
     // UI components
-    private ImageView csbF, csbZ, csbY;
-    private TextView lightIntensityText, ledBrightnessText;
+    private ImageView humidifierStatusIcon;
+    private TextView currentHumidityText, humidifierStatusText, targetHumidityText;
+
+    private Button decreaseHumidityButton, increaseHumidityButton;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -60,11 +63,24 @@ public class MainActivity extends AppCompatActivity {
         startReconnect();
 
         // Initialize UI components
-        csbF = findViewById(R.id.csb_f);
-        csbZ = findViewById(R.id.csb_z);
-        csbY = findViewById(R.id.csb_y);
-        lightIntensityText = findViewById(R.id.lightIntensityText);
-        ledBrightnessText = findViewById(R.id.ledBrightnessText);
+        humidifierStatusIcon = findViewById(R.id.humidifierStatusIcon);
+
+        currentHumidityText = findViewById(R.id.currentHumidityText);
+        humidifierStatusText = findViewById(R.id.humidifierStatusText);
+        targetHumidityText = findViewById(R.id.targetHumidityText);
+
+        decreaseHumidityButton = findViewById(R.id.decreaseHumidityButton);
+        increaseHumidityButton = findViewById(R.id.increaseHumidityButton);
+
+        // 设置点击事件
+        decreaseHumidityButton.setOnClickListener(v -> {
+            decreaseHumidityButton_callbk();
+        });
+
+        increaseHumidityButton.setOnClickListener(v -> {
+            increaseHumidityButton_callbk();
+        });
+
 
         // Create Handler to handle MQTT messages
         handler = new Handler(msg -> {
@@ -160,27 +176,18 @@ public class MainActivity extends AppCompatActivity {
     private void handleReceivedData(JSONObject jsonObject) {
         try {
             // Handle ultrasound images
-            String csbFStatus = jsonObject.optString("csb_f", "0");
-            String csbZStatus = jsonObject.optString("csb_z", "0");
-            String csbYStatus = jsonObject.optString("csb_y", "0");
+            String humi_valStatus = jsonObject.optString("humi_val", "0");
+            String jsqStatus = jsonObject.optString("jsq_status", "0");
 
-            updateCSBImage(csbF, csbFStatus, R.drawable.csb_f, R.drawable.csb_f1);
-            updateCSBImage(csbZ, csbZStatus, R.drawable.csb_z, R.drawable.csb_z1);
-            updateCSBImage(csbY, csbYStatus, R.drawable.csb_y, R.drawable.csb_y1);
 
-            // Handle light intensity
-            String guangxian = jsonObject.optString("guangxian", "0");
-            lightIntensityText.setText("环境光强度百分比: " + guangxian + "%");
-
-            // Handle LED brightness
-            String sengguang = jsonObject.optString("sengguang", "0");
-            ledBrightnessText.setText("照明灯光强度等级: " + sengguang);
-
-            // Handle SOS
-            String sosValue = jsonObject.optString("SOS", "0");
-            if ("1".equals(sosValue)) {
-                handleSOS();
+            currentHumidityText.setText("当前湿度: " + humi_valStatus + "%");
+            if ("1".equals(jsqStatus)) {
+                humidifierStatusText.setText("加湿器状态: 运行中");
+            } else {
+                humidifierStatusText.setText("加湿器状态: 睡眠模式");
             }
+            updateCSBImage(humidifierStatusIcon, jsqStatus, R.drawable.icon_jsq_close, R.drawable.icon_jsq_open);
+
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -194,51 +201,85 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    private void handleSOS() {
-        // 获取输入框中的电话号码
-        EditText phoneNumberInput = findViewById(R.id.phoneNumberInput);
-        String phoneNumber = phoneNumberInput.getText().toString().trim();
+    private void decreaseHumidityButton_callbk() {
+        // 获取当前目标湿度值
+        int currentTargetHumidity = getCurrentTargetHumidity();
+        // 减少湿度值
+        int newTargetHumidity = Math.max(0, currentTargetHumidity - 1);
+        // 更新显示文本
+        updateTargetHumidityText(newTargetHumidity);
+        // 同步数据
+        synchumiData();
+        // 显示提示信息
+        Toast.makeText(MainActivity.this, "室内湿度设置值减少1", Toast.LENGTH_SHORT).show();
+    }
 
-        // 获取SOS图标的 ImageView
-        ImageView sosIcon = findViewById(R.id.sosIcon);
+    private void increaseHumidityButton_callbk() {
+        // 获取当前目标湿度值
+        int currentTargetHumidity = getCurrentTargetHumidity();
+        // 增加湿度值
+        int newTargetHumidity = Math.min(100, currentTargetHumidity + 1);
+        // 更新显示文本
+        updateTargetHumidityText(newTargetHumidity);
+        // 同步数据
+        synchumiData();
+        // 显示提示信息
+        Toast.makeText(MainActivity.this, "室内湿度设置值增加1", Toast.LENGTH_SHORT).show();
+    }
 
-        // 检查电话号码是否有效
-        if (phoneNumber.isEmpty()) {
-            Toast.makeText(MainActivity.this, "请输入有效的电话号码", Toast.LENGTH_SHORT).show();
-            return;
+    private int getCurrentTargetHumidity() {
+        String targetHumidityTextStr = targetHumidityText.getText().toString();
+        // 假设文本格式为 "目标湿度: XX%"，提取 XX 部分
+        String humidityValueStr = targetHumidityTextStr.replace("目标湿度: ", "").replace("%", "");
+        return Integer.parseInt(humidityValueStr);
+    }
+
+    private void updateTargetHumidityText(int humidityValue) {
+        targetHumidityText.setText("目标湿度: " + humidityValue + "%");
+    }
+
+
+
+    private void synchumiData() {
+        // 从 targetHumidityText 中提取湿度值
+        String targetHumidityTextStr = targetHumidityText.getText().toString();
+        // 假设文本格式为 "目标湿度: XX%"，提取 XX 部分
+        String set_humi_valStr = targetHumidityTextStr.replace("目标湿度: ", "").replace("%", "");
+        int set_humi_val = Integer.parseInt(set_humi_valStr);
+
+        // 创建 JSON 对象
+        JSONObject humiData = new JSONObject();
+        try {
+            humiData.put("set_humi", set_humi_val);
+        } catch (Exception e) {
+            e.printStackTrace();
         }
 
-        // 更新SOS图标
-        sosIcon.setImageResource(R.drawable.icon_sos1);  // 更新为 SOS 图标
+        // 打印输出 JSON 数据用于调试
+        System.out.println("Sending time data: " + humiData.toString());
 
-        // 发送短信
-        if (ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED) {
-            sendSMS(phoneNumber);
+        // 通过 MQTT 发送数据
+        sendTimeDataToWristband(humiData);
+    }
 
-//            // 拨打电话
-//            if (ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED) {
-//                makePhoneCall(phoneNumber);
-//            } else {
-//                ActivityCompat.requestPermissions(MainActivity.this, new String[]{Manifest.permission.CALL_PHONE}, 1);
-//            }
+
+    // 发送时间数据到手环
+    private void sendTimeDataToWristband(JSONObject timeData) {
+        if (client != null && client.isConnected()) {
+            try {
+                // 发送时间数据到手环的订阅主题
+                MqttMessage message = new MqttMessage(timeData.toString().getBytes(Charset.forName("UTF-8")));
+                client.publish(mqttPubTopic, message);
+//                Toast.makeText(MainActivity.this, "湿度同步成功", Toast.LENGTH_SHORT).show();
+            } catch (MqttException e) {
+                e.printStackTrace();
+                Toast.makeText(MainActivity.this, "发送同步失败", Toast.LENGTH_SHORT).show();
+            }
         } else {
-            ActivityCompat.requestPermissions(MainActivity.this, new String[]{Manifest.permission.SEND_SMS}, 1);
+            Toast.makeText(MainActivity.this, "MQTT连接失败，无法同步", Toast.LENGTH_SHORT).show();
         }
     }
 
-    private void sendSMS(String phoneNumber) {
-        SmsManager smsManager = SmsManager.getDefault();
-        smsManager.sendTextMessage(phoneNumber, null, "您好，我是AAA，目前遇到了紧急情况，我无法自行处理，急需你的帮助", null, null);
-//        smsManager.sendTextMessage(phoneNumber, null, "sos", null, null);
-        runOnUiThread(() -> Toast.makeText(MainActivity.this, "短信已发送", Toast.LENGTH_SHORT).show());
-    }
-
-    private void makePhoneCall(String phoneNumber) {
-        Intent callIntent = new Intent(Intent.ACTION_CALL);
-        callIntent.setData(Uri.parse("tel:" + phoneNumber));
-        startActivity(callIntent);
-        runOnUiThread(() -> Toast.makeText(MainActivity.this, "正在拨打电话...", Toast.LENGTH_SHORT).show());
-    }
 }
 
 

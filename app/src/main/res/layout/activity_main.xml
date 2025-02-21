@@ -2,176 +2,163 @@
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context=".MainActivity">
+    android:background="@android:color/white"
+    tools:context=".HumidifierActivity">
 
-    <!-- Ultrasound Image for Front -->
-    <ImageView
-        android:id="@+id/csb_f"
-        android:layout_width="100dp"
-        android:layout_height="100dp"
-        android:src="@drawable/csb_f"
-        android:contentDescription="Front Ultrasound"
+    <!-- Current Humidity Section (CardView) -->
+    <androidx.cardview.widget.CardView
+        android:id="@+id/currentHumidityCard"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        android:layout_marginTop="16dp" />
+        android:layout_margin="24dp"
+        app:cardElevation="8dp"
+        app:cardCornerRadius="16dp"
+        app:cardBackgroundColor="@android:color/white">
 
-    <!-- Ultrasound Image for Left -->
-    <ImageView
-        android:id="@+id/csb_z"
-        android:layout_width="100dp"
-        android:layout_height="100dp"
-        android:src="@drawable/csb_z"
-        android:contentDescription="Left Ultrasound"
-        app:layout_constraintTop_toBottomOf="@id/csb_f"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toStartOf="@id/csb_y"
-        android:layout_marginTop="16dp" />
+        <LinearLayout
+            android:orientation="horizontal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="20dp"
+            android:gravity="center_vertical">
 
-    <!-- Ultrasound Image for Right -->
-    <ImageView
-        android:id="@+id/csb_y"
-        android:layout_width="100dp"
-        android:layout_height="100dp"
-        android:src="@drawable/csb_y"
-        android:contentDescription="Right Ultrasound"
-        app:layout_constraintTop_toBottomOf="@id/csb_f"
-        app:layout_constraintStart_toEndOf="@id/csb_z"
-        app:layout_constraintEnd_toEndOf="parent"
-        android:layout_marginTop="16dp" />
+            <!-- Current Humidity Icon -->
+            <ImageView
+                android:id="@+id/currentHumidityIcon"
+                android:layout_width="60dp"
+                android:layout_height="60dp"
+                android:src="@drawable/icon_shidu"
+                android:contentDescription="Current Humidity Icon"
+                android:layout_marginEnd="16dp" />
 
-    <!-- Environment Light Section -->
-    <LinearLayout
-        android:id="@+id/lightIntensityBox"
+            <!-- Current Humidity Text -->
+            <TextView
+                android:id="@+id/currentHumidityText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="当前湿度: --%"
+                android:textSize="20sp"
+                android:textColor="@android:color/black" />
+
+        </LinearLayout>
+    </androidx.cardview.widget.CardView>
+
+    <!-- Target Humidity Section (CardView) -->
+    <androidx.cardview.widget.CardView
+        android:id="@+id/targetHumidityCard"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:background="@drawable/box_background"
-        android:padding="16dp"
-        app:layout_constraintTop_toBottomOf="@id/csb_y"
+        app:layout_constraintTop_toBottomOf="@id/currentHumidityCard"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        android:layout_marginTop="16dp">
+        android:layout_margin="24dp"
+        app:cardElevation="8dp"
+        app:cardCornerRadius="16dp"
+        app:cardBackgroundColor="@android:color/white">
 
-        <!-- Light Icon Image -->
-        <ImageView
-            android:id="@+id/lightIcon"
-            android:layout_width="50dp"
-            android:layout_height="50dp"
-            android:src="@drawable/light"
-            android:contentDescription="Light Icon"
-            android:layout_marginEnd="8dp" />
-
-        <!-- Light Intensity Text -->
-        <TextView
-            android:id="@+id/lightIntensityText"
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:orientation="vertical"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="环境光强度百分比: 80%"
-            android:textSize="16sp"
-            android:layout_gravity="center_vertical" />
-    </LinearLayout>
+            android:padding="20dp">
 
-    <!-- LED Light Section -->
-    <LinearLayout
-        android:id="@+id/ledLightBox"
+            <!-- Target Humidity Icon -->
+            <ImageView
+                android:id="@+id/targetHumidityIcon"
+                android:layout_width="60dp"
+                android:layout_height="60dp"
+                android:src="@drawable/icon_set_shidu"
+                android:contentDescription="Target Humidity Icon"
+                android:layout_marginBottom="16dp" />
+
+            <!-- Target Humidity Text -->
+            <TextView
+                android:id="@+id/targetHumidityText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="目标湿度: 60%"
+                android:textSize="20sp"
+                android:textColor="@android:color/black"
+                android:layout_marginBottom="8dp" />
+
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp">
+
+                <!-- Decrease Humidity Button -->
+                <Button
+                    android:id="@+id/decreaseHumidityButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:text="减"
+                    android:textSize="24sp"
+                    android:background="@drawable/button_selector"
+                    android:textColor="@android:color/black"
+                    app:layout_constraintEnd_toStartOf="@+id/increaseHumidityButton"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent" />
+
+                <!-- Increase Humidity Button -->
+                <Button
+                    android:id="@+id/increaseHumidityButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:text="增"
+                    android:textSize="24sp"
+                    android:background="@drawable/button_selector"
+                    android:textColor="@android:color/black"
+                    app:layout_constraintStart_toEndOf="@+id/decreaseHumidityButton"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintTop_toTopOf="parent" />
+            </androidx.constraintlayout.widget.ConstraintLayout>
+        </LinearLayout>
+    </androidx.cardview.widget.CardView>
+
+    <!-- Humidifier Status Section (CardView) -->
+    <androidx.cardview.widget.CardView
+        android:id="@+id/humidifierStatusCard"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:background="@drawable/box_background"
-        android:padding="16dp"
-        app:layout_constraintTop_toBottomOf="@id/lightIntensityBox"
+        app:layout_constraintTop_toBottomOf="@id/targetHumidityCard"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        android:layout_marginTop="16dp">
+        android:layout_margin="24dp"
+        app:cardElevation="8dp"
+        app:cardCornerRadius="16dp"
+        app:cardBackgroundColor="@android:color/white">
 
-        <!-- LED Light Icon Image -->
-        <ImageView
-            android:id="@+id/ledIcon"
-            android:layout_width="50dp"
-            android:layout_height="50dp"
-            android:src="@drawable/dengpao"
-            android:contentDescription="LED Light Icon"
-            android:layout_marginEnd="8dp" />
-
-        <!-- LED Brightness Text -->
-        <TextView
-            android:id="@+id/ledBrightnessText"
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:orientation="horizontal"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="照明灯光强度等级: --"
-            android:textSize="16sp"
-            android:layout_gravity="center_vertical" />
-    </LinearLayout>
+            android:padding="20dp"
+            android:gravity="center_vertical">
 
-    <!-- SOS Section -->
-    <LinearLayout
-        android:id="@+id/sosBox"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:background="@drawable/box_background"
-        android:padding="16dp"
-        app:layout_constraintTop_toBottomOf="@id/ledLightBox"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        android:layout_marginTop="16dp">
+            <!-- Humidifier Status Icon -->
+            <ImageView
+                android:id="@+id/humidifierStatusIcon"
+                android:layout_width="60dp"
+                android:layout_height="60dp"
+                android:src="@drawable/icon_jsq_close"
+                android:contentDescription="Humidifier Status Icon"
+                android:layout_marginEnd="16dp" />
 
-        <!-- SOS Icon Image -->
-        <ImageView
-            android:id="@+id/sosIcon"
-            android:layout_width="50dp"
-            android:layout_height="50dp"
-            android:src="@drawable/icon_sos"
-            android:contentDescription="SOS Icon"
-            android:layout_marginEnd="8dp" />
+            <!-- Humidifier Status Text -->
+            <TextView
+                android:id="@+id/humidifierStatusText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="加湿器状态: ---"
+                android:textSize="20sp"
+                android:textColor="@android:color/black" />
 
-        <!-- SOS Phone Number Input -->
-        <EditText
-            android:id="@+id/phoneNumberInput"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:hint="Enter Phone Number"
-            android:inputType="phone"
-            android:textSize="16sp"
-            android:layout_gravity="center_vertical"
-            android:layout_marginEnd="8dp"
-            android:layout_weight="1"/>
-    </LinearLayout>
-
-    <!-- Latitude and Longitude Section -->
-    <LinearLayout
-        android:id="@+id/locationBox"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:background="@drawable/box_background"
-        android:padding="16dp"
-        app:layout_constraintTop_toBottomOf="@id/sosBox"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        android:layout_marginTop="16dp">
-
-        <!-- Latitude and Longitude Icon Image -->
-        <ImageView
-            android:id="@+id/locationIcon"
-            android:layout_width="50dp"
-            android:layout_height="50dp"
-            android:src="@drawable/jinweidu"
-            android:contentDescription="Location Icon"
-            android:layout_marginEnd="8dp" />
-
-        <!-- Latitude and Longitude Text -->
-        <TextView
-            android:id="@+id/locationText"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Lat: 109.0935, Long: 34.226"
-            android:textSize="16sp"
-            android:layout_gravity="center_vertical" />
-    </LinearLayout>
+        </LinearLayout>
+    </androidx.cardview.widget.CardView>
 
 </androidx.constraintlayout.widget.ConstraintLayout>
