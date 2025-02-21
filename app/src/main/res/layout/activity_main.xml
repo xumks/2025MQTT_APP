@@ -134,30 +134,71 @@
         app:cardBackgroundColor="@android:color/white">
 
         <LinearLayout
-            android:orientation="horizontal"
+            android:orientation="vertical"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:padding="20dp"
-            android:gravity="center_vertical">
+            android:padding="20dp">
 
-            <!-- Humidifier Status Icon -->
-            <ImageView
-                android:id="@+id/humidifierStatusIcon"
-                android:layout_width="60dp"
-                android:layout_height="60dp"
-                android:src="@drawable/icon_jsq_close"
-                android:contentDescription="Humidifier Status Icon"
-                android:layout_marginEnd="16dp" />
-
-            <!-- Humidifier Status Text -->
-            <TextView
-                android:id="@+id/humidifierStatusText"
-                android:layout_width="wrap_content"
+            <!-- Humidifier Status Icon and Text -->
+            <LinearLayout
+                android:orientation="horizontal"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="加湿器状态: ---"
-                android:textSize="20sp"
-                android:textColor="@android:color/black" />
+                android:gravity="center_vertical"
+                android:layout_marginBottom="16dp">
 
+                <!-- Humidifier Status Icon -->
+                <ImageView
+                    android:id="@+id/humidifierStatusIcon"
+                    android:layout_width="60dp"
+                    android:layout_height="60dp"
+                    android:src="@drawable/icon_jsq_close"
+                    android:contentDescription="Humidifier Status Icon"
+                    android:layout_marginEnd="16dp" />
+
+                <!-- Humidifier Status Text -->
+                <TextView
+                    android:id="@+id/humidifierStatusText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="加湿器状态: ---"
+                    android:textSize="20sp"
+                    android:textColor="@android:color/black" />
+            </LinearLayout>
+
+            <!-- Open and Close Humidifier Buttons -->
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <!-- Open Humidifier Button -->
+                <Button
+                    android:id="@+id/openHumidifierButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:text="打开加湿器"
+                    android:textSize="18sp"
+                    android:background="@drawable/button_selector"
+                    android:textColor="@android:color/black"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintEnd_toStartOf="@+id/closeHumidifierButton"
+                    android:layout_marginEnd="8dp" />
+
+                <!-- Close Humidifier Button -->
+                <Button
+                    android:id="@+id/closeHumidifierButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:text="关闭加湿器"
+                    android:textSize="18sp"
+                    android:background="@drawable/button_selector"
+                    android:textColor="@android:color/black"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintStart_toEndOf="@+id/openHumidifierButton"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    android:layout_marginStart="8dp" />
+            </androidx.constraintlayout.widget.ConstraintLayout>
         </LinearLayout>
     </androidx.cardview.widget.CardView>
 

@@ -51,7 +51,7 @@ public class MainActivity extends AppCompatActivity {
     private ImageView humidifierStatusIcon;
     private TextView currentHumidityText, humidifierStatusText, targetHumidityText;
 
-    private Button decreaseHumidityButton, increaseHumidityButton;
+    private Button decreaseHumidityButton, increaseHumidityButton, openHumidifierButton, closeHumidifierButton;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -71,6 +71,8 @@ public class MainActivity extends AppCompatActivity {
 
         decreaseHumidityButton = findViewById(R.id.decreaseHumidityButton);
         increaseHumidityButton = findViewById(R.id.increaseHumidityButton);
+        openHumidifierButton = findViewById(R.id.openHumidifierButton);
+        closeHumidifierButton = findViewById(R.id.closeHumidifierButton);
 
         // 设置点击事件
         decreaseHumidityButton.setOnClickListener(v -> {
@@ -80,6 +82,16 @@ public class MainActivity extends AppCompatActivity {
         increaseHumidityButton.setOnClickListener(v -> {
             increaseHumidityButton_callbk();
         });
+
+        openHumidifierButton.setOnClickListener(v -> {
+            openHumidifierButton_callbk();
+        });
+
+
+        closeHumidifierButton.setOnClickListener(v -> {
+            closeHumidifierButton_callbk();
+        });
+
 
 
         // Create Handler to handle MQTT messages
@@ -261,6 +273,36 @@ public class MainActivity extends AppCompatActivity {
         // 通过 MQTT 发送数据
         sendTimeDataToWristband(humiData);
     }
+
+    private void openHumidifierButton_callbk() {
+        // 创建 JSON 对象
+        JSONObject humiData = new JSONObject();
+        try {
+            humiData.put("set_jsq", 1);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        // 显示提示信息
+        Toast.makeText(MainActivity.this, "手动打开加湿器", Toast.LENGTH_SHORT).show();
+        // 通过 MQTT 发送数据
+        sendTimeDataToWristband(humiData);
+    }
+
+
+    private void closeHumidifierButton_callbk() {
+        // 创建 JSON 对象
+        JSONObject humiData = new JSONObject();
+        try {
+            humiData.put("set_jsq", 0);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        // 显示提示信息
+        Toast.makeText(MainActivity.this, "手动关闭加湿器", Toast.LENGTH_SHORT).show();
+        // 通过 MQTT 发送数据
+        sendTimeDataToWristband(humiData);
+    }
+
 
 
     // 发送时间数据到手环
