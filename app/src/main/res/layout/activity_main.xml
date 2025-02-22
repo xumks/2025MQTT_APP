@@ -202,4 +202,44 @@
         </LinearLayout>
     </androidx.cardview.widget.CardView>
 
+    <!-- Water Level Status Section (CardView) -->
+    <androidx.cardview.widget.CardView
+        android:id="@+id/waterLevelCard"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        app:layout_constraintTop_toBottomOf="@id/humidifierStatusCard"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_margin="24dp"
+        app:cardElevation="8dp"
+        app:cardCornerRadius="16dp"
+        app:cardBackgroundColor="@android:color/white">
+
+        <LinearLayout
+            android:orientation="horizontal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="20dp"
+            android:gravity="center_vertical">
+
+            <!-- Water Level Icon -->
+            <ImageView
+                android:id="@+id/waterLevelIcon"
+                android:layout_width="60dp"
+                android:layout_height="60dp"
+                android:src="@drawable/icon_water"
+                android:contentDescription="Water Level Icon"
+                android:layout_marginEnd="16dp" />
+
+            <!-- Water Level Text -->
+            <TextView
+                android:id="@+id/waterLevelText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="水位状态: ---"
+                android:textSize="20sp"
+                android:textColor="@android:color/black" />
+        </LinearLayout>
+    </androidx.cardview.widget.CardView>
+
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -49,7 +49,7 @@ public class MainActivity extends AppCompatActivity {
 
     // UI components
     private ImageView humidifierStatusIcon;
-    private TextView currentHumidityText, humidifierStatusText, targetHumidityText;
+    private TextView currentHumidityText, humidifierStatusText, targetHumidityText, waterLevelText;
 
     private Button decreaseHumidityButton, increaseHumidityButton, openHumidifierButton, closeHumidifierButton;
 
@@ -68,6 +68,7 @@ public class MainActivity extends AppCompatActivity {
         currentHumidityText = findViewById(R.id.currentHumidityText);
         humidifierStatusText = findViewById(R.id.humidifierStatusText);
         targetHumidityText = findViewById(R.id.targetHumidityText);
+        waterLevelText = findViewById(R.id.waterLevelText);
 
         decreaseHumidityButton = findViewById(R.id.decreaseHumidityButton);
         increaseHumidityButton = findViewById(R.id.increaseHumidityButton);
@@ -190,6 +191,13 @@ public class MainActivity extends AppCompatActivity {
             // Handle ultrasound images
             String humi_valStatus = jsonObject.optString("humi_val", "0");
             String jsqStatus = jsonObject.optString("jsq_status", "0");
+            String waterStatus = jsonObject.optString("waster_status", "0");
+
+            if ("1".equals(waterStatus)) {
+                waterLevelText.setText("水位状态: 水位正常");
+            } else {
+                waterLevelText.setText("水位状态: 水位过低");
+            }
 
 
             currentHumidityText.setText("当前湿度: " + humi_valStatus + "%");
