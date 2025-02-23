@@ -232,9 +232,9 @@
                 android:id="@+id/alarmStatusText"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="报警状态: 正常"
+                android:text="报警器: 未触发"
                 android:textSize="12sp"
-                android:textColor="@android:color/black" />
+                android:textColor="@color/green_color" />
         </LinearLayout>
     </androidx.cardview.widget.CardView>
 

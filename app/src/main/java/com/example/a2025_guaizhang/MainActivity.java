@@ -26,6 +26,7 @@ import org.eclipse.paho.client.mqttv3.MqttException;
 import org.eclipse.paho.client.mqttv3.MqttMessage;
 import org.eclipse.paho.client.mqttv3.persist.MemoryPersistence;
 
+import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.nio.charset.Charset;
@@ -39,8 +40,8 @@ public class MainActivity extends AppCompatActivity {
     private String userName = "emqx";
     private String passWord = "public";
     private String mqttId = "mqttdemo111";
-    private String mqttSubTopic = "znjsq";
-    private String mqttPubTopic = "znjsq";
+    private String mqttSubTopic = "cfhj_bta";      //接收下位机
+    private String mqttPubTopic = "cfhj_atb";      //下发指令给下位机
 
     private Handler handler;
     private MqttClient client;
@@ -48,10 +49,10 @@ public class MainActivity extends AppCompatActivity {
     private ScheduledExecutorService scheduler;
 
     // UI components
-    private ImageView humidifierStatusIcon;
-    private TextView currentHumidityText, humidifierStatusText, targetHumidityText, waterLevelText;
 
-    private Button decreaseHumidityButton, increaseHumidityButton, openHumidifierButton, closeHumidifierButton;
+    private TextView temperatureText, humidityText, pm25Text, formaldehydeText, smokeText, alarmStatusText;
+
+    private Button saveThresholdButton;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -62,36 +63,22 @@ public class MainActivity extends AppCompatActivity {
         init();
         startReconnect();
 
-        // Initialize UI components
-//        humidifierStatusIcon = findViewById(R.id.humidifierStatusIcon);
-//
-//        currentHumidityText = findViewById(R.id.currentHumidityText);
-//        humidifierStatusText = findViewById(R.id.humidifierStatusText);
-//        targetHumidityText = findViewById(R.id.targetHumidityText);
-//        waterLevelText = findViewById(R.id.waterLevelText);
-//
-//        decreaseHumidityButton = findViewById(R.id.decreaseHumidityButton);
-//        increaseHumidityButton = findViewById(R.id.increaseHumidityButton);
-//        openHumidifierButton = findViewById(R.id.openHumidifierButton);
-//        closeHumidifierButton = findViewById(R.id.closeHumidifierButton);
+
+        temperatureText = findViewById(R.id.temperatureText);
+        humidityText = findViewById(R.id.humidityText);
+        pm25Text = findViewById(R.id.pm25Text);
+        formaldehydeText = findViewById(R.id.formaldehydeText);
+        smokeText = findViewById(R.id.smokeText);
+        alarmStatusText = findViewById(R.id.alarmStatusText);
+
+        saveThresholdButton = findViewById(R.id.saveThresholdButton);
+
 
         // 设置点击事件
-//        decreaseHumidityButton.setOnClickListener(v -> {
-//            decreaseHumidityButton_callbk();
-//        });
-//
-//        increaseHumidityButton.setOnClickListener(v -> {
-//            increaseHumidityButton_callbk();
-//        });
-//
-//        openHumidifierButton.setOnClickListener(v -> {
-//            openHumidifierButton_callbk();
-//        });
-//
-//
-//        closeHumidifierButton.setOnClickListener(v -> {
-//            closeHumidifierButton_callbk();
-//        });
+        saveThresholdButton.setOnClickListener(v -> {
+            saveThresholdButton_callbk();
+        });
+
 
 
 
@@ -189,24 +176,27 @@ public class MainActivity extends AppCompatActivity {
     private void handleReceivedData(JSONObject jsonObject) {
         try {
             // Handle ultrasound images
-            String humi_valStatus = jsonObject.optString("humi_val", "0");
-            String jsqStatus = jsonObject.optString("jsq_status", "0");
-            String waterStatus = jsonObject.optString("waster_status", "0");
+            String temp_valstr = jsonObject.optString("temp_val", "0");
+            String humi_valstr = jsonObject.optString("humi_val", "0");
+            String pm25_valstr = jsonObject.optString("pm25_val", "0");
+            String jiaqun_valstr = jsonObject.optString("jiaqun_val", "0");
+            String yanwu_valstr = jsonObject.optString("yanwu_val", "0");
+            String alarm_valstr = jsonObject.optString("alarm_val", "0");
 
-            if ("1".equals(waterStatus)) {
-                waterLevelText.setText("水位状态: 水位正常");
+            if ("0".equals(alarm_valstr)) {
+                alarmStatusText.setText("报警器: 未触发");
+                alarmStatusText.setTextColor(getResources().getColor(R.color.green_color)); // 使用自定义的绿色
             } else {
-                waterLevelText.setText("水位状态: 水位过低");
+                alarmStatusText.setText("报警器: 已触发");
+                alarmStatusText.setTextColor(getResources().getColor(R.color.red_color)); // 使用自定义的红色
             }
 
-
-            currentHumidityText.setText("当前湿度: " + humi_valStatus + "%");
-            if ("1".equals(jsqStatus)) {
-                humidifierStatusText.setText("加湿器状态: 运行中");
-            } else {
-                humidifierStatusText.setText("加湿器状态: 睡眠模式");
-            }
-//            updateCSBImage(humidifierStatusIcon, jsqStatus, R.drawable.icon_jsq_close, R.drawable.icon_jsq_open);
+            // 更新温度、湿度、PM2.5、甲醛、烟雾浓度
+            temperatureText.setText("温度: " + temp_valstr + "°C");
+            humidityText.setText("湿度: " + humi_valstr + "%");
+            pm25Text.setText("PM2.5: " + pm25_valstr + "μg/m³");
+            formaldehydeText.setText("甲醛: " + jiaqun_valstr + "mg/m³");
+            smokeText.setText("烟雾: " + yanwu_valstr + "%");
 
         } catch (Exception e) {
             e.printStackTrace();
@@ -221,94 +211,40 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    private void decreaseHumidityButton_callbk() {
-        // 获取当前目标湿度值
-        int currentTargetHumidity = getCurrentTargetHumidity();
-        // 减少湿度值
-        int newTargetHumidity = Math.max(0, currentTargetHumidity - 1);
-        // 更新显示文本
-        updateTargetHumidityText(newTargetHumidity);
+    private void saveThresholdButton_callbk() {
         // 同步数据
-        synchumiData();
+        syncThresholdData();
         // 显示提示信息
         Toast.makeText(MainActivity.this, "室内湿度设置值减少1", Toast.LENGTH_SHORT).show();
     }
 
-    private void increaseHumidityButton_callbk() {
-        // 获取当前目标湿度值
-        int currentTargetHumidity = getCurrentTargetHumidity();
-        // 增加湿度值
-        int newTargetHumidity = Math.min(100, currentTargetHumidity + 1);
-        // 更新显示文本
-        updateTargetHumidityText(newTargetHumidity);
-        // 同步数据
-        synchumiData();
-        // 显示提示信息
-        Toast.makeText(MainActivity.this, "室内湿度设置值增加1", Toast.LENGTH_SHORT).show();
-    }
+    private void syncThresholdData() {
+        // 获取输入的阈值数据
+        String temperatureThresholdStr = ((EditText) findViewById(R.id.temperatureThresholdInput)).getText().toString();
+        String humidityThresholdStr = ((EditText) findViewById(R.id.humidityThresholdInput)).getText().toString();
+        String pm25ThresholdStr = ((EditText) findViewById(R.id.pm25ThresholdInput)).getText().toString();
+        String formaldehydeThresholdStr = ((EditText) findViewById(R.id.formaldehydeThresholdInput)).getText().toString();
+        String smokeThresholdStr = ((EditText) findViewById(R.id.smokeThresholdInput)).getText().toString();
 
-    private int getCurrentTargetHumidity() {
-        String targetHumidityTextStr = targetHumidityText.getText().toString();
-        // 假设文本格式为 "目标湿度: XX%"，提取 XX 部分
-        String humidityValueStr = targetHumidityTextStr.replace("目标湿度: ", "").replace("%", "");
-        return Integer.parseInt(humidityValueStr);
-    }
+        // 创建一个 JSON 对象来封装数据
+        JSONObject thresholdData = new JSONObject();
 
-    private void updateTargetHumidityText(int humidityValue) {
-        targetHumidityText.setText("目标湿度: " + humidityValue + "%");
-    }
-
-
-
-    private void synchumiData() {
-        // 从 targetHumidityText 中提取湿度值
-        String targetHumidityTextStr = targetHumidityText.getText().toString();
-        // 假设文本格式为 "目标湿度: XX%"，提取 XX 部分
-        String set_humi_valStr = targetHumidityTextStr.replace("目标湿度: ", "").replace("%", "");
-        int set_humi_val = Integer.parseInt(set_humi_valStr);
-
-        // 创建 JSON 对象
-        JSONObject humiData = new JSONObject();
         try {
-            humiData.put("set_humi", set_humi_val);
-        } catch (Exception e) {
+            // 将各个阈值放入 JSON 对象中
+            thresholdData.put("temperature_threshold", temperatureThresholdStr);
+            thresholdData.put("humidity_threshold", humidityThresholdStr);
+            thresholdData.put("pm25_threshold", pm25ThresholdStr);
+            thresholdData.put("formaldehyde_threshold", formaldehydeThresholdStr);
+            thresholdData.put("smoke_threshold", smokeThresholdStr);
+        } catch (JSONException e) {
             e.printStackTrace();
         }
 
         // 打印输出 JSON 数据用于调试
-        System.out.println("Sending time data: " + humiData.toString());
+        System.out.println("Sending threshold data: " + thresholdData.toString());
 
-        // 通过 MQTT 发送数据
-        sendTimeDataToWristband(humiData);
-    }
-
-    private void openHumidifierButton_callbk() {
-        // 创建 JSON 对象
-        JSONObject humiData = new JSONObject();
-        try {
-            humiData.put("set_jsq", 1);
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-        // 显示提示信息
-        Toast.makeText(MainActivity.this, "手动打开加湿器", Toast.LENGTH_SHORT).show();
-        // 通过 MQTT 发送数据
-        sendTimeDataToWristband(humiData);
-    }
-
-
-    private void closeHumidifierButton_callbk() {
-        // 创建 JSON 对象
-        JSONObject humiData = new JSONObject();
-        try {
-            humiData.put("set_jsq", 0);
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-        // 显示提示信息
-        Toast.makeText(MainActivity.this, "手动关闭加湿器", Toast.LENGTH_SHORT).show();
-        // 通过 MQTT 发送数据
-        sendTimeDataToWristband(humiData);
+        // 通过 MQTT 或其他方式发送数据
+        sendTimeDataToWristband(thresholdData);
     }
 
 
@@ -332,12 +268,5 @@ public class MainActivity extends AppCompatActivity {
 
 }
 
-
-//{
-//        "csb_f": "1",
-//        "csb_z": "0",
-//        "csb_y": "0",
-//        "guangxian": "70",
-//        "sengguang": "30",
-//        "SOS": "1"
-//}
+//app下发预置{"temperature_threshold":"20","humidity_threshold":"20","pm25_threshold":"20","formaldehyde_threshold":"20","smoke_threshold":"30"}
+//树莓派上传数据给APP{"temp_val":"20","humi_val":"20","pm25_val":"20","jiaqun_val":"20","yanwu_val":"30","alarm_val":"1"}
