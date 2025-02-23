@@ -5,17 +5,23 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@android:color/white"
-    tools:context=".HumidifierActivity">
+    tools:context=".FactoryEnvironmentActivity">
 
-    <!-- Current Humidity Section (CardView) -->
+    <!-- Temperature and Humidity Section (CardView) -->
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/guideline1"
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        app:layout_constraintGuide_percent="0.5"/>
+
     <androidx.cardview.widget.CardView
-        android:id="@+id/currentHumidityCard"
+        android:id="@+id/temperatureCard"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        android:layout_margin="24dp"
+        app:layout_constraintEnd_toStartOf="@id/guideline1"
+        android:layout_margin="16dp"
         app:cardElevation="8dp"
         app:cardCornerRadius="16dp"
         app:cardBackgroundColor="@android:color/white">
@@ -27,36 +33,220 @@
             android:padding="20dp"
             android:gravity="center_vertical">
 
-            <!-- Current Humidity Icon -->
             <ImageView
-                android:id="@+id/currentHumidityIcon"
-                android:layout_width="60dp"
-                android:layout_height="60dp"
-                android:src="@drawable/icon_shidu"
-                android:contentDescription="Current Humidity Icon"
+                android:id="@+id/temperatureIcon"
+                android:layout_width="50dp"
+                android:layout_height="30dp"
+                android:src="@drawable/icon_wendu"
+                android:contentDescription="Temperature Icon"
                 android:layout_marginEnd="16dp" />
 
-            <!-- Current Humidity Text -->
             <TextView
-                android:id="@+id/currentHumidityText"
+                android:id="@+id/temperatureText"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="当前湿度: --%"
-                android:textSize="20sp"
+                android:text="温度: --°C"
+                android:textSize="14sp"
                 android:textColor="@android:color/black" />
-
         </LinearLayout>
     </androidx.cardview.widget.CardView>
 
-    <!-- Target Humidity Section (CardView) -->
     <androidx.cardview.widget.CardView
-        android:id="@+id/targetHumidityCard"
+        android:id="@+id/humidityCard"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        app:layout_constraintTop_toBottomOf="@id/currentHumidityCard"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toEndOf="@id/guideline1"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_margin="16dp"
+        app:cardElevation="8dp"
+        app:cardCornerRadius="16dp"
+        app:cardBackgroundColor="@android:color/white">
+
+        <LinearLayout
+            android:orientation="horizontal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="20dp"
+            android:gravity="center_vertical">
+
+            <ImageView
+                android:id="@+id/humidityIcon"
+                android:layout_width="50dp"
+                android:layout_height="30dp"
+                android:src="@drawable/icon_shidu"
+                android:contentDescription="Humidity Icon"
+                android:layout_marginEnd="16dp" />
+
+            <TextView
+                android:id="@+id/humidityText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="湿度: --%"
+                android:textSize="14sp"
+                android:textColor="@android:color/black" />
+        </LinearLayout>
+    </androidx.cardview.widget.CardView>
+
+    <!-- PM2.5 and Formaldehyde Section (CardView) -->
+    <androidx.cardview.widget.CardView
+        android:id="@+id/pm25Card"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        app:layout_constraintTop_toBottomOf="@id/temperatureCard"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/guideline1"
+        android:layout_margin="16dp"
+        app:cardElevation="8dp"
+        app:cardCornerRadius="16dp"
+        app:cardBackgroundColor="@android:color/white">
+
+        <LinearLayout
+            android:orientation="horizontal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="20dp"
+            android:gravity="center_vertical">
+
+            <ImageView
+                android:id="@+id/pm25Icon"
+                android:layout_width="30dp"
+                android:layout_height="30dp"
+                android:src="@drawable/icon_pm25"
+                android:contentDescription="PM2.5 Icon"
+                android:layout_marginEnd="16dp" />
+
+            <TextView
+                android:id="@+id/pm25Text"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="PM2.5:--μg/m³"
+                android:textSize="12sp"
+                android:textColor="@android:color/black" />
+        </LinearLayout>
+    </androidx.cardview.widget.CardView>
+
+    <androidx.cardview.widget.CardView
+        android:id="@+id/formaldehydeCard"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        app:layout_constraintTop_toBottomOf="@id/humidityCard"
+        app:layout_constraintStart_toEndOf="@id/guideline1"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_margin="16dp"
+        app:cardElevation="8dp"
+        app:cardCornerRadius="16dp"
+        app:cardBackgroundColor="@android:color/white">
+
+        <LinearLayout
+            android:orientation="horizontal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="20dp"
+            android:gravity="center_vertical">
+
+            <ImageView
+                android:id="@+id/formaldehydeIcon"
+                android:layout_width="30dp"
+                android:layout_height="30dp"
+                android:src="@drawable/icon_jiaqun"
+                android:contentDescription="Formaldehyde Icon"
+                android:layout_marginEnd="16dp" />
+
+            <TextView
+                android:id="@+id/formaldehydeText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="甲醛: --mg/m³"
+                android:textSize="12sp"
+                android:textColor="@android:color/black" />
+        </LinearLayout>
+    </androidx.cardview.widget.CardView>
+
+    <!-- Smoke and Alarm Status Section (CardView) -->
+    <androidx.cardview.widget.CardView
+        android:id="@+id/smokeCard"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        app:layout_constraintTop_toBottomOf="@id/pm25Card"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/guideline1"
+        android:layout_margin="16dp"
+        app:cardElevation="8dp"
+        app:cardCornerRadius="16dp"
+        app:cardBackgroundColor="@android:color/white">
+
+        <LinearLayout
+            android:orientation="horizontal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="20dp"
+            android:gravity="center_vertical">
+
+            <ImageView
+                android:id="@+id/smokeIcon"
+                android:layout_width="50dp"
+                android:layout_height="30dp"
+                android:src="@drawable/icon_yanwu"
+                android:contentDescription="Smoke Icon"
+                android:layout_marginEnd="16dp" />
+
+            <TextView
+                android:id="@+id/smokeText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="烟雾: --%"
+                android:textSize="14sp"
+                android:textColor="@android:color/black" />
+        </LinearLayout>
+    </androidx.cardview.widget.CardView>
+
+    <androidx.cardview.widget.CardView
+        android:id="@+id/alarmStatusCard"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        app:layout_constraintTop_toBottomOf="@id/formaldehydeCard"
+        app:layout_constraintStart_toEndOf="@id/guideline1"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_margin="16dp"
+        app:cardElevation="8dp"
+        app:cardCornerRadius="16dp"
+        app:cardBackgroundColor="@android:color/white">
+
+        <LinearLayout
+            android:orientation="horizontal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="20dp"
+            android:gravity="center_vertical">
+
+            <ImageView
+                android:id="@+id/alarmStatusIcon"
+                android:layout_width="30dp"
+                android:layout_height="30dp"
+                android:src="@drawable/icon_alarm"
+                android:contentDescription="Alarm Status Icon"
+                android:layout_marginEnd="16dp" />
+
+            <TextView
+                android:id="@+id/alarmStatusText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="报警状态: 正常"
+                android:textSize="12sp"
+                android:textColor="@android:color/black" />
+        </LinearLayout>
+    </androidx.cardview.widget.CardView>
+
+    <!-- Threshold Settings Section -->
+    <androidx.cardview.widget.CardView
+        android:id="@+id/thresholdSettingsCard"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        app:layout_constraintTop_toBottomOf="@id/smokeCard"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        android:layout_margin="24dp"
+        android:layout_margin="16dp"
         app:cardElevation="8dp"
         app:cardCornerRadius="16dp"
         app:cardBackgroundColor="@android:color/white">
@@ -67,179 +257,150 @@
             android:layout_height="wrap_content"
             android:padding="20dp">
 
-            <!-- Target Humidity Icon -->
-            <ImageView
-                android:id="@+id/targetHumidityIcon"
-                android:layout_width="60dp"
-                android:layout_height="60dp"
-                android:src="@drawable/icon_set_shidu"
-                android:contentDescription="Target Humidity Icon"
-                android:layout_marginBottom="16dp" />
-
-            <!-- Target Humidity Text -->
             <TextView
-                android:id="@+id/targetHumidityText"
+                android:id="@+id/thresholdSettingsTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="目标湿度: 60%"
+                android:text="报警阈值设置"
                 android:textSize="20sp"
                 android:textColor="@android:color/black"
-                android:layout_marginBottom="8dp" />
+                android:layout_marginBottom="16dp" />
 
-            <androidx.constraintlayout.widget.ConstraintLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp">
-
-                <!-- Decrease Humidity Button -->
-                <Button
-                    android:id="@+id/decreaseHumidityButton"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:text="减"
-                    android:textSize="24sp"
-                    android:background="@drawable/button_selector"
-                    android:textColor="@android:color/black"
-                    app:layout_constraintEnd_toStartOf="@+id/increaseHumidityButton"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent" />
-
-                <!-- Increase Humidity Button -->
-                <Button
-                    android:id="@+id/increaseHumidityButton"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:text="增"
-                    android:textSize="24sp"
-                    android:background="@drawable/button_selector"
-                    android:textColor="@android:color/black"
-                    app:layout_constraintStart_toEndOf="@+id/decreaseHumidityButton"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toTopOf="parent" />
-            </androidx.constraintlayout.widget.ConstraintLayout>
-        </LinearLayout>
-    </androidx.cardview.widget.CardView>
-
-    <!-- Humidifier Status Section (CardView) -->
-    <androidx.cardview.widget.CardView
-        android:id="@+id/humidifierStatusCard"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        app:layout_constraintTop_toBottomOf="@id/targetHumidityCard"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        android:layout_margin="24dp"
-        app:cardElevation="8dp"
-        app:cardCornerRadius="16dp"
-        app:cardBackgroundColor="@android:color/white">
-
-        <LinearLayout
-            android:orientation="vertical"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:padding="20dp">
-
-            <!-- Humidifier Status Icon and Text -->
             <LinearLayout
                 android:orientation="horizontal"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:layout_marginBottom="16dp">
+                android:layout_marginBottom="8dp">
 
-                <!-- Humidifier Status Icon -->
-                <ImageView
-                    android:id="@+id/humidifierStatusIcon"
-                    android:layout_width="60dp"
-                    android:layout_height="60dp"
-                    android:src="@drawable/icon_jsq_close"
-                    android:contentDescription="Humidifier Status Icon"
-                    android:layout_marginEnd="16dp" />
-
-                <!-- Humidifier Status Text -->
                 <TextView
-                    android:id="@+id/humidifierStatusText"
+                    android:id="@+id/temperatureThresholdLabel"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="加湿器状态: ---"
-                    android:textSize="20sp"
-                    android:textColor="@android:color/black" />
-            </LinearLayout>
-
-            <!-- Open and Close Humidifier Buttons -->
-            <androidx.constraintlayout.widget.ConstraintLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content">
-
-                <!-- Open Humidifier Button -->
-                <Button
-                    android:id="@+id/openHumidifierButton"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:text="打开加湿器"
-                    android:textSize="18sp"
-                    android:background="@drawable/button_selector"
+                    android:text="温度阈值:"
+                    android:textSize="16sp"
                     android:textColor="@android:color/black"
-                    app:layout_constraintTop_toTopOf="parent"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintEnd_toStartOf="@+id/closeHumidifierButton"
                     android:layout_marginEnd="8dp" />
 
-                <!-- Close Humidifier Button -->
-                <Button
-                    android:id="@+id/closeHumidifierButton"
+                <EditText
+                    android:id="@+id/temperatureThresholdInput"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:text="关闭加湿器"
-                    android:textSize="18sp"
-                    android:background="@drawable/button_selector"
-                    android:textColor="@android:color/black"
-                    app:layout_constraintTop_toTopOf="parent"
-                    app:layout_constraintStart_toEndOf="@+id/openHumidifierButton"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    android:layout_marginStart="8dp" />
-            </androidx.constraintlayout.widget.ConstraintLayout>
-        </LinearLayout>
-    </androidx.cardview.widget.CardView>
+                    android:layout_weight="1"
+                    android:hint="输入温度阈值"
+                    android:inputType="numberDecimal" />
+            </LinearLayout>
 
-    <!-- Water Level Status Section (CardView) -->
-    <androidx.cardview.widget.CardView
-        android:id="@+id/waterLevelCard"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        app:layout_constraintTop_toBottomOf="@id/humidifierStatusCard"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        android:layout_margin="24dp"
-        app:cardElevation="8dp"
-        app:cardCornerRadius="16dp"
-        app:cardBackgroundColor="@android:color/white">
-
-        <LinearLayout
-            android:orientation="horizontal"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:padding="20dp"
-            android:gravity="center_vertical">
-
-            <!-- Water Level Icon -->
-            <ImageView
-                android:id="@+id/waterLevelIcon"
-                android:layout_width="60dp"
-                android:layout_height="60dp"
-                android:src="@drawable/icon_water"
-                android:contentDescription="Water Level Icon"
-                android:layout_marginEnd="16dp" />
-
-            <!-- Water Level Text -->
-            <TextView
-                android:id="@+id/waterLevelText"
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:orientation="horizontal"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="水位状态: ---"
-                android:textSize="20sp"
-                android:textColor="@android:color/black" />
+                android:layout_marginBottom="8dp">
+
+                <TextView
+                    android:id="@+id/humidityThresholdLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="湿度阈值:"
+                    android:textSize="16sp"
+                    android:textColor="@android:color/black"
+                    android:layout_marginEnd="8dp" />
+
+                <EditText
+                    android:id="@+id/humidityThresholdInput"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:hint="输入湿度阈值"
+                    android:inputType="numberDecimal" />
+            </LinearLayout>
+
+            <!-- Add PM2.5 Threshold -->
+            <LinearLayout
+                android:orientation="horizontal"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp">
+
+                <TextView
+                    android:id="@+id/pm25ThresholdLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="PM2.5阈值:"
+                    android:textSize="16sp"
+                    android:textColor="@android:color/black"
+                    android:layout_marginEnd="8dp" />
+
+                <EditText
+                    android:id="@+id/pm25ThresholdInput"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:hint="输入PM2.5阈值"
+                    android:inputType="numberDecimal" />
+            </LinearLayout>
+
+            <!-- Add Formaldehyde Threshold -->
+            <LinearLayout
+                android:orientation="horizontal"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp">
+
+                <TextView
+                    android:id="@+id/formaldehydeThresholdLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="甲醛阈值:"
+                    android:textSize="16sp"
+                    android:textColor="@android:color/black"
+                    android:layout_marginEnd="8dp" />
+
+                <EditText
+                    android:id="@+id/formaldehydeThresholdInput"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:hint="输入甲醛阈值"
+                    android:inputType="numberDecimal" />
+            </LinearLayout>
+
+            <!-- Add Smoke Threshold -->
+            <LinearLayout
+                android:orientation="horizontal"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp">
+
+                <TextView
+                    android:id="@+id/smokeThresholdLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="烟雾阈值:"
+                    android:textSize="16sp"
+                    android:textColor="@android:color/black"
+                    android:layout_marginEnd="8dp" />
+
+                <EditText
+                    android:id="@+id/smokeThresholdInput"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:hint="输入烟雾阈值"
+                    android:inputType="numberDecimal" />
+            </LinearLayout>
+
+            <!-- Save Button -->
+            <Button
+                android:id="@+id/saveThresholdButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="保存阈值"
+                android:textSize="18sp"
+                android:background="@drawable/button_selector"
+                android:textColor="@android:color/black"
+                android:layout_marginTop="16dp" />
         </LinearLayout>
     </androidx.cardview.widget.CardView>
+
 
 </androidx.constraintlayout.widget.ConstraintLayout>

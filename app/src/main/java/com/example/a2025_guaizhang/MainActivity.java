@@ -63,35 +63,35 @@ public class MainActivity extends AppCompatActivity {
         startReconnect();
 
         // Initialize UI components
-        humidifierStatusIcon = findViewById(R.id.humidifierStatusIcon);
-
-        currentHumidityText = findViewById(R.id.currentHumidityText);
-        humidifierStatusText = findViewById(R.id.humidifierStatusText);
-        targetHumidityText = findViewById(R.id.targetHumidityText);
-        waterLevelText = findViewById(R.id.waterLevelText);
-
-        decreaseHumidityButton = findViewById(R.id.decreaseHumidityButton);
-        increaseHumidityButton = findViewById(R.id.increaseHumidityButton);
-        openHumidifierButton = findViewById(R.id.openHumidifierButton);
-        closeHumidifierButton = findViewById(R.id.closeHumidifierButton);
+//        humidifierStatusIcon = findViewById(R.id.humidifierStatusIcon);
+//
+//        currentHumidityText = findViewById(R.id.currentHumidityText);
+//        humidifierStatusText = findViewById(R.id.humidifierStatusText);
+//        targetHumidityText = findViewById(R.id.targetHumidityText);
+//        waterLevelText = findViewById(R.id.waterLevelText);
+//
+//        decreaseHumidityButton = findViewById(R.id.decreaseHumidityButton);
+//        increaseHumidityButton = findViewById(R.id.increaseHumidityButton);
+//        openHumidifierButton = findViewById(R.id.openHumidifierButton);
+//        closeHumidifierButton = findViewById(R.id.closeHumidifierButton);
 
         // 设置点击事件
-        decreaseHumidityButton.setOnClickListener(v -> {
-            decreaseHumidityButton_callbk();
-        });
-
-        increaseHumidityButton.setOnClickListener(v -> {
-            increaseHumidityButton_callbk();
-        });
-
-        openHumidifierButton.setOnClickListener(v -> {
-            openHumidifierButton_callbk();
-        });
-
-
-        closeHumidifierButton.setOnClickListener(v -> {
-            closeHumidifierButton_callbk();
-        });
+//        decreaseHumidityButton.setOnClickListener(v -> {
+//            decreaseHumidityButton_callbk();
+//        });
+//
+//        increaseHumidityButton.setOnClickListener(v -> {
+//            increaseHumidityButton_callbk();
+//        });
+//
+//        openHumidifierButton.setOnClickListener(v -> {
+//            openHumidifierButton_callbk();
+//        });
+//
+//
+//        closeHumidifierButton.setOnClickListener(v -> {
+//            closeHumidifierButton_callbk();
+//        });
 
 
 
@@ -206,7 +206,7 @@ public class MainActivity extends AppCompatActivity {
             } else {
                 humidifierStatusText.setText("加湿器状态: 睡眠模式");
             }
-            updateCSBImage(humidifierStatusIcon, jsqStatus, R.drawable.icon_jsq_close, R.drawable.icon_jsq_open);
+//            updateCSBImage(humidifierStatusIcon, jsqStatus, R.drawable.icon_jsq_close, R.drawable.icon_jsq_open);
 
         } catch (Exception e) {
             e.printStackTrace();
