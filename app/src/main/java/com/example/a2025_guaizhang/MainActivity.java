@@ -49,9 +49,7 @@ public class MainActivity extends AppCompatActivity {
     private ScheduledExecutorService scheduler;
 
     // UI components
-
     private TextView temperatureText, humidityText, pm25Text, formaldehydeText, smokeText, alarmStatusText;
-
     private Button saveThresholdButton;
 
     @Override
@@ -63,7 +61,6 @@ public class MainActivity extends AppCompatActivity {
         init();
         startReconnect();
 
-
         temperatureText = findViewById(R.id.temperatureText);
         humidityText = findViewById(R.id.humidityText);
         pm25Text = findViewById(R.id.pm25Text);
@@ -73,14 +70,10 @@ public class MainActivity extends AppCompatActivity {
 
         saveThresholdButton = findViewById(R.id.saveThresholdButton);
 
-
         // 设置点击事件
         saveThresholdButton.setOnClickListener(v -> {
             saveThresholdButton_callbk();
         });
-
-
-
 
         // Create Handler to handle MQTT messages
         handler = new Handler(msg -> {
@@ -125,6 +118,8 @@ public class MainActivity extends AppCompatActivity {
                 @Override
                 public void connectionLost(Throwable cause) {
                     System.out.println("MQTT connection lost");
+                    // 连接丢失后，尝试重连
+                    MqttConnect();
                 }
 
                 @Override
@@ -152,7 +147,11 @@ public class MainActivity extends AppCompatActivity {
                 if (!client.isConnected()) {
                     client.connect(options);
                     Message msg = new Message();
-                    msg.what = 31; // Connection successful
+                    if (client.isConnected()) {
+                        msg.what = 31; // Connection successful
+                    } else {
+                        msg.what = 30; // Connection failed
+                    }
                     handler.sendMessage(msg);
                 }
             } catch (Exception e) {
@@ -170,7 +169,7 @@ public class MainActivity extends AppCompatActivity {
             if (!client.isConnected()) {
                 MqttConnect();
             }
-        }, 0, 10, TimeUnit.SECONDS);
+        }, 0, 30, TimeUnit.SECONDS); // 将重连间隔调整为 30 秒
     }
 
     private void handleReceivedData(JSONObject jsonObject) {
@@ -215,7 +214,7 @@ public class MainActivity extends AppCompatActivity {
         // 同步数据
         syncThresholdData();
         // 显示提示信息
-        Toast.makeText(MainActivity.this, "室内湿度设置值减少1", Toast.LENGTH_SHORT).show();
+        Toast.makeText(MainActivity.this, "各项传感器阈值设置成功", Toast.LENGTH_SHORT).show();
     }
 
     private void syncThresholdData() {
@@ -247,8 +246,6 @@ public class MainActivity extends AppCompatActivity {
         sendTimeDataToWristband(thresholdData);
     }
 
-
-
     // 发送时间数据到手环
     private void sendTimeDataToWristband(JSONObject timeData) {
         if (client != null && client.isConnected()) {
@@ -265,8 +262,4 @@ public class MainActivity extends AppCompatActivity {
             Toast.makeText(MainActivity.this, "MQTT连接失败，无法同步", Toast.LENGTH_SHORT).show();
         }
     }
-
 }
-
-//app下发预置{"temperature_threshold":"20","humidity_threshold":"20","pm25_threshold":"20","formaldehyde_threshold":"20","smoke_threshold":"30"}
-//树莓派上传数据给APP{"temp_val":"20","humi_val":"20","pm25_val":"20","jiaqun_val":"20","yanwu_val":"30","alarm_val":"1"}
