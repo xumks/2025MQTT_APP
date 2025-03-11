@@ -63,17 +63,17 @@ public class MainActivity extends AppCompatActivity {
 
         temperatureText = findViewById(R.id.temperatureText);
         humidityText = findViewById(R.id.humidityText);
-        pm25Text = findViewById(R.id.pm25Text);
-        formaldehydeText = findViewById(R.id.formaldehydeText);
-        smokeText = findViewById(R.id.smokeText);
-        alarmStatusText = findViewById(R.id.alarmStatusText);
+//        pm25Text = findViewById(R.id.pm25Text);
+//        formaldehydeText = findViewById(R.id.formaldehydeText);
+//        smokeText = findViewById(R.id.smokeText);
+//        alarmStatusText = findViewById(R.id.alarmStatusText);
+//
+//        saveThresholdButton = findViewById(R.id.saveThresholdButton);
 
-        saveThresholdButton = findViewById(R.id.saveThresholdButton);
-
-        // 设置点击事件
-        saveThresholdButton.setOnClickListener(v -> {
-            saveThresholdButton_callbk();
-        });
+//        // 设置点击事件
+//        saveThresholdButton.setOnClickListener(v -> {
+//            saveThresholdButton_callbk();
+//        });
 
         // Create Handler to handle MQTT messages
         handler = new Handler(msg -> {
@@ -219,25 +219,25 @@ public class MainActivity extends AppCompatActivity {
 
     private void syncThresholdData() {
         // 获取输入的阈值数据
-        String temperatureThresholdStr = ((EditText) findViewById(R.id.temperatureThresholdInput)).getText().toString();
-        String humidityThresholdStr = ((EditText) findViewById(R.id.humidityThresholdInput)).getText().toString();
-        String pm25ThresholdStr = ((EditText) findViewById(R.id.pm25ThresholdInput)).getText().toString();
-        String formaldehydeThresholdStr = ((EditText) findViewById(R.id.formaldehydeThresholdInput)).getText().toString();
-        String smokeThresholdStr = ((EditText) findViewById(R.id.smokeThresholdInput)).getText().toString();
+//        String temperatureThresholdStr = ((EditText) findViewById(R.id.temperatureThresholdInput)).getText().toString();
+//        String humidityThresholdStr = ((EditText) findViewById(R.id.humidityThresholdInput)).getText().toString();
+//        String pm25ThresholdStr = ((EditText) findViewById(R.id.pm25ThresholdInput)).getText().toString();
+//        String formaldehydeThresholdStr = ((EditText) findViewById(R.id.formaldehydeThresholdInput)).getText().toString();
+//        String smokeThresholdStr = ((EditText) findViewById(R.id.smokeThresholdInput)).getText().toString();
 
         // 创建一个 JSON 对象来封装数据
         JSONObject thresholdData = new JSONObject();
 
-        try {
-            // 将各个阈值放入 JSON 对象中
-            thresholdData.put("temperature_threshold", temperatureThresholdStr);
-            thresholdData.put("humidity_threshold", humidityThresholdStr);
-            thresholdData.put("pm25_threshold", pm25ThresholdStr);
-            thresholdData.put("formaldehyde_threshold", formaldehydeThresholdStr);
-            thresholdData.put("smoke_threshold", smokeThresholdStr);
-        } catch (JSONException e) {
-            e.printStackTrace();
-        }
+//        try {
+//            // 将各个阈值放入 JSON 对象中
+//            thresholdData.put("temperature_threshold", temperatureThresholdStr);
+//            thresholdData.put("humidity_threshold", humidityThresholdStr);
+//            thresholdData.put("pm25_threshold", pm25ThresholdStr);
+//            thresholdData.put("formaldehyde_threshold", formaldehydeThresholdStr);
+//            thresholdData.put("smoke_threshold", smokeThresholdStr);
+//        } catch (JSONException e) {
+//            e.printStackTrace();
+//        }
 
         // 打印输出 JSON 数据用于调试
         System.out.println("Sending threshold data: " + thresholdData.toString());
