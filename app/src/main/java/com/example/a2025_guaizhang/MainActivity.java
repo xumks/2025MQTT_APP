@@ -44,7 +44,7 @@ public class MainActivity extends AppCompatActivity {
     private String userName = "emqx";
     private String passWord = "public";
     private String mqttId = "mqttdemo111";
-    private String mqttSubTopic = "cfhj_bta";      //接收下位机
+    private String mqttSubTopic = "xaznjj";      //接收下位机
     private String mqttPubTopic = "cfhj_atb";      //下发指令给下位机
 
     private Handler handler;
@@ -53,7 +53,7 @@ public class MainActivity extends AppCompatActivity {
     private ScheduledExecutorService scheduler;
 
     // UI components
-    private TextView temperatureText, humidityText, pm25Text, formaldehydeText, smokeText, alarmStatusText;
+    private TextView temperatureText, humidityText, coText, co2Text, alcoholText, oxygenText, formicAcidText;
     private Button saveThresholdButton;
 
     private GestureDetector gestureDetector;
@@ -74,11 +74,12 @@ public class MainActivity extends AppCompatActivity {
 
         temperatureText = findViewById(R.id.temperatureText);
         humidityText = findViewById(R.id.humidityText);
-//        pm25Text = findViewById(R.id.pm25Text);
-//        formaldehydeText = findViewById(R.id.formaldehydeText);
-//        smokeText = findViewById(R.id.smokeText);
-//        alarmStatusText = findViewById(R.id.alarmStatusText);
-//
+        coText = findViewById(R.id.coText);
+        co2Text = findViewById(R.id.co2Text);
+        alcoholText = findViewById(R.id.alcoholText);
+        oxygenText = findViewById(R.id.oxygenText);
+        formicAcidText = findViewById(R.id.formicAcidText);
+
 //        saveThresholdButton = findViewById(R.id.saveThresholdButton);
 
 //        // 设置点击事件
@@ -275,27 +276,23 @@ public class MainActivity extends AppCompatActivity {
     private void handleReceivedData(JSONObject jsonObject) {
         try {
             // Handle ultrasound images
-            String temp_valstr = jsonObject.optString("temp_val", "0");
-            String humi_valstr = jsonObject.optString("humi_val", "0");
-            String pm25_valstr = jsonObject.optString("pm25_val", "0");
-            String jiaqun_valstr = jsonObject.optString("jiaqun_val", "0");
-            String yanwu_valstr = jsonObject.optString("yanwu_val", "0");
-            String alarm_valstr = jsonObject.optString("alarm_val", "0");
+            String temperature_valstr = jsonObject.optString("temperature", "0");
+            String humidity_valstr = jsonObject.optString("humidity", "0");
+            String oxygen_valstr = jsonObject.optString("oxygen", "0");
+            String jiasuan_valstr = jsonObject.optString("jiasuan", "0");
+            String co_valstr = jsonObject.optString("co", "0");
+            String co2_valstr = jsonObject.optString("co2", "0");
+            String alcohol_valstr = jsonObject.optString("alcohol", "0");
 
-            if ("0".equals(alarm_valstr)) {
-                alarmStatusText.setText("报警器: 未触发");
-                alarmStatusText.setTextColor(getResources().getColor(R.color.green_color)); // 使用自定义的绿色
-            } else {
-                alarmStatusText.setText("报警器: 已触发");
-                alarmStatusText.setTextColor(getResources().getColor(R.color.red_color)); // 使用自定义的红色
-            }
 
             // 更新温度、湿度、PM2.5、甲醛、烟雾浓度
-            temperatureText.setText("温度: " + temp_valstr + "°C");
-            humidityText.setText("湿度: " + humi_valstr + "%");
-            pm25Text.setText("PM2.5: " + pm25_valstr + "μg/m³");
-            formaldehydeText.setText("甲醛: " + jiaqun_valstr + "mg/m³");
-            smokeText.setText("烟雾: " + yanwu_valstr + "%");
+            temperatureText.setText("温度: " + temperature_valstr + "°C");
+            humidityText.setText("湿度: " + humidity_valstr + "%");
+            coText.setText("一氧化碳: " + co_valstr + "ppm");
+            co2Text.setText("二氧化碳: " + co2_valstr + "ppm");
+            alcoholText.setText("酒精: " + alcohol_valstr + "mg/L");
+            oxygenText.setText("氧气: " + oxygen_valstr + "%");
+            formicAcidText.setText("甲酸: " + jiasuan_valstr + "ppm");
 
         } catch (Exception e) {
             e.printStackTrace();
