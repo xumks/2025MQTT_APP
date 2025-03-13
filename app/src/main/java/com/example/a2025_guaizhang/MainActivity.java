@@ -59,6 +59,15 @@ public class MainActivity extends AppCompatActivity {
     private GestureDetector gestureDetector;
     private boolean isClickable = true; // 标记是否可以点击
 
+    // 定义阈值变量
+    private double temperatureThreshold = 25.0; // 默认温度阈值
+    private double humidityThreshold = 60.0;    // 默认湿度阈值
+    private double coThreshold = 50.0;          // 默认一氧化碳阈值
+    private double co2Threshold = 1000.0;       // 默认二氧化碳阈值
+    private double alcoholThreshold = 0.5;      // 默认酒精阈值
+    private double oxygenThreshold = 19.5;      // 默认氧气阈值
+    private double formicAcidThreshold = 10.0;  // 默认甲酸阈值
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -68,9 +77,7 @@ public class MainActivity extends AppCompatActivity {
         // Initialize MQTT
         init();
         startReconnect();
-
-        ImageView temperatureAlertIcon = findViewById(R.id.temperatureAlertIcon);
-        temperatureAlertIcon.setVisibility(View.VISIBLE);
+        
 
         temperatureText = findViewById(R.id.temperatureText);
         humidityText = findViewById(R.id.humidityText);
@@ -284,6 +291,15 @@ public class MainActivity extends AppCompatActivity {
             String co2_valstr = jsonObject.optString("co2", "0");
             String alcohol_valstr = jsonObject.optString("alcohol", "0");
 
+            // 解析传感器数据
+            double temperature = Double.parseDouble(jsonObject.optString("temperature", "0"));
+            double humidity = Double.parseDouble(jsonObject.optString("humidity", "0"));
+            double oxygen = Double.parseDouble(jsonObject.optString("oxygen", "0"));
+            double formicAcid = Double.parseDouble(jsonObject.optString("jiasuan", "0"));
+            double co = Double.parseDouble(jsonObject.optString("co", "0"));
+            double co2 = Double.parseDouble(jsonObject.optString("co2", "0"));
+            double alcohol = Double.parseDouble(jsonObject.optString("alcohol", "0"));
+
 
             // 更新温度、湿度、PM2.5、甲醛、烟雾浓度
             temperatureText.setText("温度: " + temperature_valstr + "°C");
@@ -294,9 +310,33 @@ public class MainActivity extends AppCompatActivity {
             oxygenText.setText("氧气: " + oxygen_valstr + "%");
             formicAcidText.setText("甲酸: " + jiasuan_valstr + "ppm");
 
+            // 检查是否超过阈值并显示警告图标
+            checkThreshold(temperature, humidity, oxygen, formicAcid, co, co2, alcohol);
+
         } catch (Exception e) {
             e.printStackTrace();
         }
+    }
+
+
+    private void checkThreshold(double temperature, double humidity, double oxygen, double formicAcid, double co, double co2, double alcohol) {
+        // 获取警告图标
+        ImageView temperatureAlertIcon = findViewById(R.id.temperatureAlertIcon);
+        ImageView humidityAlertIcon = findViewById(R.id.humidityAlertIcon);
+        ImageView oxygenAlertIcon = findViewById(R.id.oxygenAlertIcon);
+        ImageView formicAcidAlertIcon = findViewById(R.id.formicAcidAlertIcon);
+        ImageView coAlertIcon = findViewById(R.id.coAlertIcon);
+        ImageView co2AlertIcon = findViewById(R.id.co2AlertIcon);
+        ImageView alcoholAlertIcon = findViewById(R.id.alcoholAlertIcon);
+
+        // 检查并显示警告图标
+        temperatureAlertIcon.setVisibility(temperature > temperatureThreshold ? View.VISIBLE : View.GONE);
+        humidityAlertIcon.setVisibility(humidity > humidityThreshold ? View.VISIBLE : View.GONE);
+        oxygenAlertIcon.setVisibility(oxygen < oxygenThreshold ? View.VISIBLE : View.GONE); // 氧气低于阈值时警告
+        formicAcidAlertIcon.setVisibility(formicAcid > formicAcidThreshold ? View.VISIBLE : View.GONE);
+        coAlertIcon.setVisibility(co > coThreshold ? View.VISIBLE : View.GONE);
+        co2AlertIcon.setVisibility(co2 > co2Threshold ? View.VISIBLE : View.GONE);
+        alcoholAlertIcon.setVisibility(alcohol > alcoholThreshold ? View.VISIBLE : View.GONE);
     }
 
     private void updateCSBImage(ImageView imageView, String status, int defaultImage, int activeImage) {
@@ -400,7 +440,33 @@ public class MainActivity extends AppCompatActivity {
                 // 获取用户输入的值
                 String newThreshold = inputEditText.getText().toString().trim();
                 if (!newThreshold.isEmpty()) {
+                    double thresholdValue = Double.parseDouble(newThreshold);
                     thresholdView.setText("阈值: " + newThreshold);
+
+                    // 根据卡片名称更新对应的阈值
+                    switch (cardName) {
+                        case "温度":
+                            temperatureThreshold = thresholdValue;
+                            break;
+                        case "湿度":
+                            humidityThreshold = thresholdValue;
+                            break;
+                        case "一氧化碳":
+                            coThreshold = thresholdValue;
+                            break;
+                        case "二氧化碳":
+                            co2Threshold = thresholdValue;
+                            break;
+                        case "酒精":
+                            alcoholThreshold = thresholdValue;
+                            break;
+                        case "氧气":
+                            oxygenThreshold = thresholdValue;
+                            break;
+                        case "甲酸":
+                            formicAcidThreshold = thresholdValue;
+                            break;
+                    }
                     dialog.dismiss(); // 关闭对话框
                 } else {
                     Toast.makeText(MainActivity.this, "输入的阈值不能为空", Toast.LENGTH_SHORT).show();
