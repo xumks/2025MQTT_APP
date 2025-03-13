@@ -35,13 +35,37 @@
                 android:contentDescription="Temperature Icon"
                 android:layout_marginEnd="16dp" />
 
-            <TextView
-                android:id="@+id/temperatureText"
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:text="温度: --°C"
-                android:textSize="14sp"
-                android:textColor="@android:color/black" />
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/temperatureText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="温度: --°C"
+                    android:textSize="14sp"
+                    android:textColor="@android:color/black" />
+
+                <TextView
+                    android:id="@+id/temperatureThreshold"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="阈值: 25°C"
+                    android:textSize="12sp"
+                    android:textColor="@android:color/darker_gray" />
+            </LinearLayout>
+
+            <ImageView
+                android:id="@+id/temperatureAlertIcon"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:src="@drawable/icon_alarm"
+                android:contentDescription="Temperature Alert"
+                android:visibility="gone"
+                android:layout_marginStart="16dp" />
         </LinearLayout>
     </androidx.cardview.widget.CardView>
 
@@ -73,13 +97,37 @@
                 android:contentDescription="Humidity Icon"
                 android:layout_marginEnd="16dp" />
 
-            <TextView
-                android:id="@+id/humidityText"
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:text="湿度: --%"
-                android:textSize="14sp"
-                android:textColor="@android:color/black" />
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/humidityText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="湿度: --%"
+                    android:textSize="14sp"
+                    android:textColor="@android:color/black" />
+
+                <TextView
+                    android:id="@+id/humidityThreshold"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="阈值: 60%"
+                    android:textSize="12sp"
+                    android:textColor="@android:color/darker_gray" />
+            </LinearLayout>
+
+            <ImageView
+                android:id="@+id/humidityAlertIcon"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:src="@drawable/icon_alarm"
+                android:contentDescription="Humidity Alert"
+                android:visibility="gone"
+                android:layout_marginStart="16dp" />
         </LinearLayout>
     </androidx.cardview.widget.CardView>
 
@@ -111,13 +159,37 @@
                 android:contentDescription="CO Icon"
                 android:layout_marginEnd="16dp" />
 
-            <TextView
-                android:id="@+id/coText"
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:text="一氧化碳: --ppm"
-                android:textSize="14sp"
-                android:textColor="@android:color/black" />
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/coText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="一氧化碳: --ppm"
+                    android:textSize="14sp"
+                    android:textColor="@android:color/black" />
+
+                <TextView
+                    android:id="@+id/coThreshold"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="阈值: 50ppm"
+                    android:textSize="12sp"
+                    android:textColor="@android:color/darker_gray" />
+            </LinearLayout>
+
+            <ImageView
+                android:id="@+id/coAlertIcon"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:src="@drawable/icon_alarm"
+                android:contentDescription="CO Alert"
+                android:visibility="gone"
+                android:layout_marginStart="16dp" />
         </LinearLayout>
     </androidx.cardview.widget.CardView>
 
@@ -149,13 +221,37 @@
                 android:contentDescription="CO2 Icon"
                 android:layout_marginEnd="16dp" />
 
-            <TextView
-                android:id="@+id/co2Text"
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:text="二氧化碳: --ppm"
-                android:textSize="14sp"
-                android:textColor="@android:color/black" />
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/co2Text"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="二氧化碳: --ppm"
+                    android:textSize="14sp"
+                    android:textColor="@android:color/black" />
+
+                <TextView
+                    android:id="@+id/co2Threshold"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="阈值: 1000ppm"
+                    android:textSize="12sp"
+                    android:textColor="@android:color/darker_gray" />
+            </LinearLayout>
+
+            <ImageView
+                android:id="@+id/co2AlertIcon"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:src="@drawable/icon_alarm"
+                android:contentDescription="CO2 Alert"
+                android:visibility="gone"
+                android:layout_marginStart="16dp" />
         </LinearLayout>
     </androidx.cardview.widget.CardView>
 
@@ -187,13 +283,37 @@
                 android:contentDescription="Alcohol Icon"
                 android:layout_marginEnd="16dp" />
 
-            <TextView
-                android:id="@+id/alcoholText"
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:text="酒精: --mg/L"
-                android:textSize="14sp"
-                android:textColor="@android:color/black" />
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/alcoholText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="酒精: --mg/L"
+                    android:textSize="14sp"
+                    android:textColor="@android:color/black" />
+
+                <TextView
+                    android:id="@+id/alcoholThreshold"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="阈值: 0.5mg/L"
+                    android:textSize="12sp"
+                    android:textColor="@android:color/darker_gray" />
+            </LinearLayout>
+
+            <ImageView
+                android:id="@+id/alcoholAlertIcon"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:src="@drawable/icon_alarm"
+                android:contentDescription="Alcohol Alert"
+                android:visibility="gone"
+                android:layout_marginStart="16dp" />
         </LinearLayout>
     </androidx.cardview.widget.CardView>
 
@@ -225,13 +345,37 @@
                 android:contentDescription="Oxygen Icon"
                 android:layout_marginEnd="16dp" />
 
-            <TextView
-                android:id="@+id/oxygenText"
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:text="氧气: --%"
-                android:textSize="14sp"
-                android:textColor="@android:color/black" />
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/oxygenText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="氧气: --%"
+                    android:textSize="14sp"
+                    android:textColor="@android:color/black" />
+
+                <TextView
+                    android:id="@+id/oxygenThreshold"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="阈值: 19.5%"
+                    android:textSize="12sp"
+                    android:textColor="@android:color/darker_gray" />
+            </LinearLayout>
+
+            <ImageView
+                android:id="@+id/oxygenAlertIcon"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:src="@drawable/icon_alarm"
+                android:contentDescription="Oxygen Alert"
+                android:visibility="gone"
+                android:layout_marginStart="16dp" />
         </LinearLayout>
     </androidx.cardview.widget.CardView>
 
@@ -263,13 +407,37 @@
                 android:contentDescription="Formic Acid Icon"
                 android:layout_marginEnd="16dp" />
 
-            <TextView
-                android:id="@+id/formicAcidText"
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:text="甲酸: --ppm"
-                android:textSize="14sp"
-                android:textColor="@android:color/black" />
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/formicAcidText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="甲酸: --ppm"
+                    android:textSize="14sp"
+                    android:textColor="@android:color/black" />
+
+                <TextView
+                    android:id="@+id/formicAcidThreshold"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="阈值: 5ppm"
+                    android:textSize="12sp"
+                    android:textColor="@android:color/darker_gray" />
+            </LinearLayout>
+
+            <ImageView
+                android:id="@+id/formicAcidAlertIcon"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:src="@drawable/icon_alarm"
+                android:contentDescription="Formic Acid Alert"
+                android:visibility="gone"
+                android:layout_marginStart="16dp" />
         </LinearLayout>
     </androidx.cardview.widget.CardView>
 

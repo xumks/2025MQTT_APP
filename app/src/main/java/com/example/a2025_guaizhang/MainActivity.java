@@ -11,6 +11,7 @@ import android.telephony.SmsManager;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.TextView;
+import android.view.View;
 import android.widget.Button;
 import android.widget.Toast;
 
@@ -60,6 +61,9 @@ public class MainActivity extends AppCompatActivity {
         // Initialize MQTT
         init();
         startReconnect();
+
+        ImageView temperatureAlertIcon = findViewById(R.id.temperatureAlertIcon);
+        temperatureAlertIcon.setVisibility(View.VISIBLE);
 
         temperatureText = findViewById(R.id.temperatureText);
         humidityText = findViewById(R.id.humidityText);
@@ -263,3 +267,11 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 }
+
+// 设置温度阈值
+//TextView temperatureThreshold = findViewById(R.id.temperatureThreshold);
+//temperatureThreshold.setText("阈值: 30°C");
+//
+//// 显示温度报警图标
+//ImageView temperatureAlertIcon = findViewById(R.id.temperatureAlertIcon);
+//temperatureAlertIcon.setVisibility(View.VISIBLE);
