@@ -8,6 +8,8 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Message;
 import android.telephony.SmsManager;
+import android.view.GestureDetector;
+import android.view.MotionEvent;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.TextView;
@@ -16,6 +18,7 @@ import android.widget.Button;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.cardview.widget.CardView;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 
@@ -53,10 +56,14 @@ public class MainActivity extends AppCompatActivity {
     private TextView temperatureText, humidityText, pm25Text, formaldehydeText, smokeText, alarmStatusText;
     private Button saveThresholdButton;
 
+    private GestureDetector gestureDetector;
+    private boolean isClickable = true; // 标记是否可以点击
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+
 
         // Initialize MQTT
         init();
@@ -78,6 +85,86 @@ public class MainActivity extends AppCompatActivity {
 //        saveThresholdButton.setOnClickListener(v -> {
 //            saveThresholdButton_callbk();
 //        });
+
+        // 初始化 GestureDetector
+        gestureDetector = new GestureDetector(this, new GestureDetector.SimpleOnGestureListener() {
+            @Override
+            public boolean onDoubleTap(MotionEvent e) {
+                // 查找点击的卡片
+                for (int cardId : new int[]{R.id.temperatureCard, R.id.humidityCard, R.id.coCard, R.id.co2Card, R.id.alcoholCard, R.id.oxygenCard, R.id.formicAcidCard}) {
+                    CardView card = findViewById(cardId);
+                    if (isEventInsideView(e, card)) {
+                        // 获取当前卡片的阈值 TextView
+                        TextView thresholdView = null;
+                        String cardIdName = getResources().getResourceEntryName(cardId); // 获取资源名称
+                        switch (cardIdName) {
+                            case "temperatureCard":
+                                thresholdView = findViewById(R.id.temperatureThreshold);
+                                break;
+                            case "humidityCard":
+                                thresholdView = findViewById(R.id.humidityThreshold);
+                                break;
+                            case "coCard":
+                                thresholdView = findViewById(R.id.coThreshold);
+                                break;
+                            case "co2Card":
+                                thresholdView = findViewById(R.id.co2Threshold);
+                                break;
+                            case "alcoholCard":
+                                thresholdView = findViewById(R.id.alcoholThreshold);
+                                break;
+                            case "oxygenCard":
+                                thresholdView = findViewById(R.id.oxygenThreshold);
+                                break;
+                            case "formicAcidCard":
+                                thresholdView = findViewById(R.id.formicAcidThreshold);
+                                break;
+                        }
+
+                        // 处理双击事件
+                        if (thresholdView != null) {
+                            String cardName = "";
+                            switch (cardIdName) {
+                                case "temperatureCard":
+                                    cardName = "温度";
+                                    break;
+                                case "humidityCard":
+                                    cardName = "湿度";
+                                    break;
+                                case "coCard":
+                                    cardName = "一氧化碳";
+                                    break;
+                                case "co2Card":
+                                    cardName = "二氧化碳";
+                                    break;
+                                case "alcoholCard":
+                                    cardName = "酒精";
+                                    break;
+                                case "oxygenCard":
+                                    cardName = "氧气";
+                                    break;
+                                case "formicAcidCard":
+                                    cardName = "甲酸";
+                                    break;
+                            }
+                            handleDoubleTap(thresholdView, cardName);
+                        }
+                        return true;
+                    }
+                }
+                return false;
+            }
+        });
+
+        // 为每个卡片设置触摸事件监听器
+        setupCardDoubleTap(R.id.temperatureCard);
+        setupCardDoubleTap(R.id.humidityCard);
+        setupCardDoubleTap(R.id.coCard);
+        setupCardDoubleTap(R.id.co2Card);
+        setupCardDoubleTap(R.id.alcoholCard);
+        setupCardDoubleTap(R.id.oxygenCard);
+        setupCardDoubleTap(R.id.formicAcidCard);
+
 
         // Create Handler to handle MQTT messages
         handler = new Handler(msg -> {
@@ -108,6 +195,15 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
+    private boolean isEventInsideView(MotionEvent event, View view) {
+        int[] location = new int[2];
+        view.getLocationOnScreen(location);
+        int x = location[0];
+        int y = location[1];
+        int width = view.getWidth();
+        int height = view.getHeight();
+        return event.getRawX() >= x && event.getRawX() <= x + width && event.getRawY() >= y && event.getRawY() <= y + height;
+    }
     private void init() {
         try {
             client = new MqttClient(host, mqttId, new MemoryPersistence());
@@ -266,12 +362,59 @@ public class MainActivity extends AppCompatActivity {
             Toast.makeText(MainActivity.this, "MQTT连接失败，无法同步", Toast.LENGTH_SHORT).show();
         }
     }
-}
 
-// 设置温度阈值
-//TextView temperatureThreshold = findViewById(R.id.temperatureThreshold);
-//temperatureThreshold.setText("阈值: 30°C");
-//
-//// 显示温度报警图标
-//ImageView temperatureAlertIcon = findViewById(R.id.temperatureAlertIcon);
-//temperatureAlertIcon.setVisibility(View.VISIBLE);
+
+    private void setupCardDoubleTap(int cardId) {
+        CardView card = findViewById(cardId);
+        // 为每个卡片设置触摸事件监听器
+        card.setOnTouchListener((v, event) -> {
+            // 将触摸事件传递给 GestureDetector
+            gestureDetector.onTouchEvent(event);
+            return true; // 返回 true 表示事件已被处理
+        });
+    }
+
+
+    /**
+     * 处理双击事件
+     *
+     * @param thresholdView 阈值 TextView
+     * @param cardName      卡片名称
+     */
+    private void handleDoubleTap(TextView thresholdView, String cardName) {
+        // 创建对话框
+        android.app.AlertDialog.Builder builder = new android.app.AlertDialog.Builder(this);
+        builder.setTitle("设置 " + cardName + " 阈值");
+        builder.setMessage("请输入新的阈值：");
+
+        // 自定义对话框布局
+        View dialogView = getLayoutInflater().inflate(R.layout.dialog_threshold_input, null);
+        builder.setView(dialogView);
+
+        // 获取输入框
+        EditText inputEditText = dialogView.findViewById(R.id.thresholdInput);
+
+        builder.setPositiveButton("确定", (dialog, which) -> {
+            if (isClickable) {
+                isClickable = false; // 禁止再次点击
+                // 一段时间后允许再次点击
+                new Handler().postDelayed(() -> isClickable = true, 500);
+
+                // 获取用户输入的值
+                String newThreshold = inputEditText.getText().toString().trim();
+                if (!newThreshold.isEmpty()) {
+                    thresholdView.setText("阈值: " + newThreshold);
+                    dialog.dismiss(); // 关闭对话框
+                } else {
+                    Toast.makeText(MainActivity.this, "输入的阈值不能为空", Toast.LENGTH_SHORT).show();
+                }
+            }
+        });
+
+        builder.setNegativeButton("取消", (dialog, which) -> {
+            dialog.dismiss(); // 关闭对话框
+        });
+        android.app.AlertDialog dialog = builder.create();
+        dialog.show();
+    }
+}
