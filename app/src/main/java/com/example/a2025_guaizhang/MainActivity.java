@@ -44,8 +44,8 @@ public class MainActivity extends AppCompatActivity {
     private String userName = "emqx";
     private String passWord = "public";
     private String mqttId = "mqttdemo111";
-    private String mqttSubTopic = "xaznjj";      //接收下位机
-    private String mqttPubTopic = "cfhj_atb";      //下发指令给下位机
+    private String mqttSubTopic = "hh_jshj";      //接收下位机
+    private String mqttPubTopic = "hh_jshj";      //下发指令给下位机
 
     private Handler handler;
     private MqttClient client;
@@ -53,20 +53,20 @@ public class MainActivity extends AppCompatActivity {
     private ScheduledExecutorService scheduler;
 
     // UI components
-    private TextView temperatureText, humidityText, coText, co2Text, alcoholText, oxygenText, formicAcidText;
+    private TextView temperatureText, humidityText, lightIntensityText, smokeConcentrationText, flameStatusText;
     private Button saveThresholdButton;
 
     private GestureDetector gestureDetector;
     private boolean isClickable = true; // 标记是否可以点击
 
     // 定义阈值变量
-    private double temperatureThreshold = 25.0; // 默认温度阈值
-    private double humidityThreshold = 60.0;    // 默认湿度阈值
+    private double tempThreshold = 25.0; // 默认温度阈值
+    private double humidityThreshold = 80.0;    // 默认湿度阈值
     private double coThreshold = 50.0;          // 默认一氧化碳阈值
     private double co2Threshold = 1000.0;       // 默认二氧化碳阈值
-    private double alcoholThreshold = 0.5;      // 默认酒精阈值
-    private double oxygenThreshold = 19.5;      // 默认氧气阈值
-    private double formicAcidThreshold = 10.0;  // 默认甲酸阈值
+    private double flameThreshold = 0.5;      // 默认酒精阈值
+    private double lightThreshold = 40;      // 默认氧气阈值
+    private double smokeThreshold = 100.0;  // 默认甲酸阈值
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -81,9 +81,9 @@ public class MainActivity extends AppCompatActivity {
 
         temperatureText = findViewById(R.id.temperatureText);
         humidityText = findViewById(R.id.humidityText);
-//        coText = findViewById(R.id.coText);
-//        co2Text = findViewById(R.id.co2Text);
-//        alcoholText = findViewById(R.id.alcoholText);
+        lightIntensityText = findViewById(R.id.lightIntensityText);
+        smokeConcentrationText = findViewById(R.id.smokeConcentrationText);
+        flameStatusText = findViewById(R.id.flameStatusText);
 //        oxygenText = findViewById(R.id.oxygenText);
 //        formicAcidText = findViewById(R.id.formicAcidText);
 
@@ -99,7 +99,7 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public boolean onDoubleTap(MotionEvent e) {
                 // 查找点击的卡片
-                for (int cardId : new int[]{R.id.temperatureCard, R.id.humidityCard, R.id.lightIntensityCard, R.id.flameStatusCard}) {
+                for (int cardId : new int[]{R.id.temperatureCard, R.id.humidityCard, R.id.lightIntensityCard, R.id.flameStatusCard, R.id.smokeConcentrationCard}) {
                     CardView card = findViewById(cardId);
                     if (isEventInsideView(e, card)) {
                         // 获取当前卡片的阈值 TextView
@@ -112,21 +112,15 @@ public class MainActivity extends AppCompatActivity {
                             case "humidityCard":
                                 thresholdView = findViewById(R.id.humidityThreshold);
                                 break;
-                            case "coCard":
-                                thresholdView = findViewById(R.id.lightIntensityCard);
+                            case "lightIntensityCard":
+                                thresholdView = findViewById(R.id.lightIntensityThreshold);
                                 break;
-                            case "co2Card":
-                                thresholdView = findViewById(R.id.flameStatusCard);
+//                            case "flameStatusCard":
+//                                thresholdView = findViewById(R.id.flameStatusCard);
+//                                break;
+                            case "smokeConcentrationCard":
+                                thresholdView = findViewById(R.id.smokeConcentrationThreshold);
                                 break;
-//                            case "alcoholCard":
-//                                thresholdView = findViewById(R.id.alcoholThreshold);
-//                                break;
-//                            case "oxygenCard":
-//                                thresholdView = findViewById(R.id.oxygenThreshold);
-//                                break;
-//                            case "formicAcidCard":
-//                                thresholdView = findViewById(R.id.formicAcidThreshold);
-//                                break;
                         }
 
                         // 处理双击事件
@@ -139,20 +133,14 @@ public class MainActivity extends AppCompatActivity {
                                 case "humidityCard":
                                     cardName = "湿度";
                                     break;
-                                case "coCard":
+                                case "lightIntensityCard":
                                     cardName = "光线强度";
                                     break;
-                                case "co2Card":
+                                case "flameStatusCard":
                                     cardName = "火焰状态";
                                     break;
-                                case "alcoholCard":
-                                    cardName = "酒精";
-                                    break;
-                                case "oxygenCard":
-                                    cardName = "氧气";
-                                    break;
-                                case "formicAcidCard":
-                                    cardName = "甲酸";
+                                case "smokeConcentrationCard":
+                                    cardName = "烟雾浓度";
                                     break;
                             }
                             handleDoubleTap(thresholdView, cardName);
@@ -169,9 +157,8 @@ public class MainActivity extends AppCompatActivity {
         setupCardDoubleTap(R.id.humidityCard);
         setupCardDoubleTap(R.id.lightIntensityCard);
         setupCardDoubleTap(R.id.flameStatusCard);
-//        setupCardDoubleTap(R.id.alcoholCard);
-//        setupCardDoubleTap(R.id.oxygenCard);
-//        setupCardDoubleTap(R.id.formicAcidCard);
+        setupCardDoubleTap(R.id.smokeConcentrationCard);
+
 
 
         // Create Handler to handle MQTT messages
@@ -283,35 +270,30 @@ public class MainActivity extends AppCompatActivity {
     private void handleReceivedData(JSONObject jsonObject) {
         try {
             // Handle ultrasound images
-            String temperature_valstr = jsonObject.optString("temperature", "0");
-            String humidity_valstr = jsonObject.optString("humidity", "0");
-            String oxygen_valstr = jsonObject.optString("oxygen", "0");
-            String jiasuan_valstr = jsonObject.optString("jiasuan", "0");
-            String co_valstr = jsonObject.optString("co", "0");
-            String co2_valstr = jsonObject.optString("co2", "0");
-            String alcohol_valstr = jsonObject.optString("alcohol", "0");
+            String temperature_valstr = jsonObject.optString("temp", "0");
+            String humidity_valstr = jsonObject.optString("humi", "0");
+            String fire_valstr = jsonObject.optString("fire", "0");
+            String light_valstr = jsonObject.optString("light", "0");
+            String smoke_valstr = jsonObject.optString("smoke", "0");
+
 
             // 解析传感器数据
-            double temperature = Double.parseDouble(jsonObject.optString("temperature", "0"));
-            double humidity = Double.parseDouble(jsonObject.optString("humidity", "0"));
-            double oxygen = Double.parseDouble(jsonObject.optString("oxygen", "0"));
-            double formicAcid = Double.parseDouble(jsonObject.optString("jiasuan", "0"));
-            double co = Double.parseDouble(jsonObject.optString("co", "0"));
-            double co2 = Double.parseDouble(jsonObject.optString("co2", "0"));
-            double alcohol = Double.parseDouble(jsonObject.optString("alcohol", "0"));
+            double temperature = Double.parseDouble(jsonObject.optString("temp", "0"));
+            double humidity = Double.parseDouble(jsonObject.optString("humi", "0"));
+            double fire = Double.parseDouble(jsonObject.optString("fire", "0"));
+            double light = Double.parseDouble(jsonObject.optString("light", "0"));
+            double smoke = Double.parseDouble(jsonObject.optString("smoke", "0"));
 
 
             // 更新温度、湿度、PM2.5、甲醛、烟雾浓度
             temperatureText.setText("温度: " + temperature_valstr + "°C");
             humidityText.setText("湿度: " + humidity_valstr + "%");
-            coText.setText("一氧化碳: " + co_valstr + "ppm");
-            co2Text.setText("二氧化碳: " + co2_valstr + "ppm");
-            alcoholText.setText("酒精: " + alcohol_valstr + "mg/L");
-            oxygenText.setText("氧气: " + oxygen_valstr + "%");
-            formicAcidText.setText("甲酸: " + jiasuan_valstr + "ppm");
+            lightIntensityText.setText("光线强度: " + light_valstr + "lux");
+            smokeConcentrationText.setText("烟雾浓度: " + smoke_valstr + "ppm");
+            flameStatusText.setText("火焰状态: " + fire_valstr);
 
             // 检查是否超过阈值并显示警告图标
-            checkThreshold(temperature, humidity, oxygen, formicAcid, co, co2, alcohol);
+            checkThreshold(temperature, humidity, fire, light, smoke);
 
         } catch (Exception e) {
             e.printStackTrace();
@@ -319,24 +301,21 @@ public class MainActivity extends AppCompatActivity {
     }
 
 
-    private void checkThreshold(double temperature, double humidity, double oxygen, double formicAcid, double co, double co2, double alcohol) {
+    private void checkThreshold(double temperature, double humidity, double fire, double light, double smoke) {
         // 获取警告图标
         ImageView temperatureAlertIcon = findViewById(R.id.temperatureAlertIcon);
         ImageView humidityAlertIcon = findViewById(R.id.humidityAlertIcon);
-//        ImageView oxygenAlertIcon = findViewById(R.id.oxygenAlertIcon);
-//        ImageView formicAcidAlertIcon = findViewById(R.id.formicAcidAlertIcon);
-//        ImageView coAlertIcon = findViewById(R.id.coAlertIcon);
-//        ImageView co2AlertIcon = findViewById(R.id.co2AlertIcon);
-//        ImageView alcoholAlertIcon = findViewById(R.id.alcoholAlertIcon);
+        ImageView lightIcon = findViewById(R.id.lightIntensityAlertIcon);
+        ImageView fireIcon = findViewById(R.id.flameStatusAlertIcon);
+        ImageView smokeIcon = findViewById(R.id.smokeConcentrationAlertIcon);
+
 
         // 检查并显示警告图标
-        temperatureAlertIcon.setVisibility(temperature > temperatureThreshold ? View.VISIBLE : View.GONE);
+        temperatureAlertIcon.setVisibility(temperature > tempThreshold ? View.VISIBLE : View.GONE);
         humidityAlertIcon.setVisibility(humidity > humidityThreshold ? View.VISIBLE : View.GONE);
-//        oxygenAlertIcon.setVisibility(oxygen < oxygenThreshold ? View.VISIBLE : View.GONE); // 氧气低于阈值时警告
-//        formicAcidAlertIcon.setVisibility(formicAcid > formicAcidThreshold ? View.VISIBLE : View.GONE);
-//        coAlertIcon.setVisibility(co > coThreshold ? View.VISIBLE : View.GONE);
-//        co2AlertIcon.setVisibility(co2 > co2Threshold ? View.VISIBLE : View.GONE);
-//        alcoholAlertIcon.setVisibility(alcohol > alcoholThreshold ? View.VISIBLE : View.GONE);
+        lightIcon.setVisibility(light <= lightThreshold ? View.VISIBLE : View.GONE); // 氧气低于阈值时警告
+        fireIcon.setVisibility(fire == 1 ? View.VISIBLE : View.GONE);
+        smokeIcon.setVisibility(smoke > smokeThreshold ? View.VISIBLE : View.GONE);
     }
 
     private void updateCSBImage(ImageView imageView, String status, int defaultImage, int activeImage) {
@@ -356,25 +335,25 @@ public class MainActivity extends AppCompatActivity {
 
     private void syncThresholdData() {
         // 获取输入的阈值数据
-//        String temperatureThresholdStr = ((EditText) findViewById(R.id.temperatureThresholdInput)).getText().toString();
-//        String humidityThresholdStr = ((EditText) findViewById(R.id.humidityThresholdInput)).getText().toString();
-//        String pm25ThresholdStr = ((EditText) findViewById(R.id.pm25ThresholdInput)).getText().toString();
-//        String formaldehydeThresholdStr = ((EditText) findViewById(R.id.formaldehydeThresholdInput)).getText().toString();
-//        String smokeThresholdStr = ((EditText) findViewById(R.id.smokeThresholdInput)).getText().toString();
+        String temperatureThresholdStr = ((EditText) findViewById(R.id.temperatureThreshold)).getText().toString();
+        String humidityThresholdStr = ((EditText) findViewById(R.id.humidityThreshold)).getText().toString();
+        String lightThresholdStr = ((EditText) findViewById(R.id.lightIntensityThreshold)).getText().toString();
+        String smokeThresholdStr = ((EditText) findViewById(R.id.smokeConcentrationThreshold)).getText().toString();
+
 
         // 创建一个 JSON 对象来封装数据
         JSONObject thresholdData = new JSONObject();
 
-//        try {
-//            // 将各个阈值放入 JSON 对象中
-//            thresholdData.put("temperature_threshold", temperatureThresholdStr);
-//            thresholdData.put("humidity_threshold", humidityThresholdStr);
-//            thresholdData.put("pm25_threshold", pm25ThresholdStr);
-//            thresholdData.put("formaldehyde_threshold", formaldehydeThresholdStr);
-//            thresholdData.put("smoke_threshold", smokeThresholdStr);
-//        } catch (JSONException e) {
-//            e.printStackTrace();
-//        }
+        try {
+            // 将各个阈值放入 JSON 对象中
+            thresholdData.put("temp_yuzi", temperatureThresholdStr);
+            thresholdData.put("humi_yuzi", humidityThresholdStr);
+            thresholdData.put("light_yuzi", lightThresholdStr);
+            thresholdData.put("smoke_yuzi", smokeThresholdStr);
+
+        } catch (JSONException e) {
+            e.printStackTrace();
+        }
 
         // 打印输出 JSON 数据用于调试
         System.out.println("Sending threshold data: " + thresholdData.toString());
@@ -446,25 +425,19 @@ public class MainActivity extends AppCompatActivity {
                     // 根据卡片名称更新对应的阈值
                     switch (cardName) {
                         case "温度":
-                            temperatureThreshold = thresholdValue;
+                            tempThreshold = thresholdValue;
                             break;
                         case "湿度":
                             humidityThreshold = thresholdValue;
                             break;
-                        case "一氧化碳":
-                            coThreshold = thresholdValue;
+                        case "火焰状态":
+                            flameThreshold = thresholdValue;
                             break;
-                        case "二氧化碳":
-                            co2Threshold = thresholdValue;
+                        case "光线强度":
+                            lightThreshold = thresholdValue;
                             break;
-                        case "酒精":
-                            alcoholThreshold = thresholdValue;
-                            break;
-                        case "氧气":
-                            oxygenThreshold = thresholdValue;
-                            break;
-                        case "甲酸":
-                            formicAcidThreshold = thresholdValue;
+                        case "烟雾浓度":
+                            smokeThreshold = thresholdValue;
                             break;
                     }
                     dialog.dismiss(); // 关闭对话框

@@ -76,7 +76,7 @@
                 android:id="@+id/temperatureAlertIcon"
                 android:layout_width="24dp"
                 android:layout_height="24dp"
-                android:src="@drawable/icon_alarm"
+                android:src="@drawable/icon_konwen"
                 android:contentDescription="Temperature Alert"
                 android:visibility="gone"
                 android:layout_marginStart="16dp" />
@@ -129,7 +129,7 @@
                     android:id="@+id/humidityThreshold"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="阈值: 60%"
+                    android:text="阈值: 80%"
                     android:textSize="12sp"
                     android:textColor="@android:color/darker_gray" />
             </LinearLayout>
@@ -138,7 +138,7 @@
                 android:id="@+id/humidityAlertIcon"
                 android:layout_width="24dp"
                 android:layout_height="24dp"
-                android:src="@drawable/icon_alarm"
+                android:src="@drawable/icon_fan"
                 android:contentDescription="Humidity Alert"
                 android:visibility="gone"
                 android:layout_marginStart="16dp" />
@@ -191,7 +191,7 @@
                     android:id="@+id/lightIntensityThreshold"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="阈值: 500lux"
+                    android:text="阈值: 40lux"
                     android:textSize="12sp"
                     android:textColor="@android:color/darker_gray" />
             </LinearLayout>
@@ -200,7 +200,7 @@
                 android:id="@+id/lightIntensityAlertIcon"
                 android:layout_width="24dp"
                 android:layout_height="24dp"
-                android:src="@drawable/icon_alarm"
+                android:src="@drawable/icon_green1"
                 android:contentDescription="Light Intensity Alert"
                 android:visibility="gone"
                 android:layout_marginStart="16dp" />
@@ -249,13 +249,13 @@
                     android:textSize="14sp"
                     android:textColor="@android:color/black" />
 
-                <TextView
-                    android:id="@+id/flameStatusThreshold"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="阈值: 无"
-                    android:textSize="12sp"
-                    android:textColor="@android:color/darker_gray" />
+<!--                <TextView-->
+<!--                    android:id="@+id/flameStatusThreshold"-->
+<!--                    android:layout_width="wrap_content"-->
+<!--                    android:layout_height="wrap_content"-->
+<!--                    android:text="阈值: 无"-->
+<!--                    android:textSize="12sp"-->
+<!--                    android:textColor="@android:color/darker_gray" />-->
             </LinearLayout>
 
             <ImageView
@@ -264,6 +264,68 @@
                 android:layout_height="24dp"
                 android:src="@drawable/icon_alarm"
                 android:contentDescription="Flame Status Alert"
+                android:visibility="gone"
+                android:layout_marginStart="16dp" />
+        </LinearLayout>
+    </androidx.cardview.widget.CardView>
+
+    <!-- Smoke Concentration Card -->
+    <androidx.cardview.widget.CardView
+        android:id="@+id/smokeConcentrationCard"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        app:layout_constraintTop_toBottomOf="@id/flameStatusCard"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_margin="16dp"
+        app:cardElevation="8dp"
+        app:cardCornerRadius="16dp"
+        app:cardBackgroundColor="@android:color/white">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:padding="20dp"
+            android:gravity="center_vertical">
+
+            <ImageView
+                android:id="@+id/smokeConcentrationIcon"
+                android:layout_width="50dp"
+                android:layout_height="30dp"
+                android:src="@drawable/icon_yanwu"
+                android:contentDescription="Smoke Concentration Icon"
+                android:layout_marginEnd="16dp" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/smokeConcentrationText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="烟雾浓度: --ppm"
+                    android:textSize="14sp"
+                    android:textColor="@android:color/black" />
+
+                <TextView
+                    android:id="@+id/smokeConcentrationThreshold"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="阈值: 100ppm"
+                    android:textSize="12sp"
+                    android:textColor="@android:color/darker_gray" />
+            </LinearLayout>
+
+            <ImageView
+                android:id="@+id/smokeConcentrationAlertIcon"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:src="@drawable/icon_fan"
+                android:contentDescription="Smoke Concentration Alert"
                 android:visibility="gone"
                 android:layout_marginStart="16dp" />
         </LinearLayout>
