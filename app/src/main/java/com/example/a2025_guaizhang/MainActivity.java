@@ -81,11 +81,11 @@ public class MainActivity extends AppCompatActivity {
 
         temperatureText = findViewById(R.id.temperatureText);
         humidityText = findViewById(R.id.humidityText);
-        coText = findViewById(R.id.coText);
-        co2Text = findViewById(R.id.co2Text);
-        alcoholText = findViewById(R.id.alcoholText);
-        oxygenText = findViewById(R.id.oxygenText);
-        formicAcidText = findViewById(R.id.formicAcidText);
+//        coText = findViewById(R.id.coText);
+//        co2Text = findViewById(R.id.co2Text);
+//        alcoholText = findViewById(R.id.alcoholText);
+//        oxygenText = findViewById(R.id.oxygenText);
+//        formicAcidText = findViewById(R.id.formicAcidText);
 
 //        saveThresholdButton = findViewById(R.id.saveThresholdButton);
 
@@ -99,7 +99,7 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public boolean onDoubleTap(MotionEvent e) {
                 // 查找点击的卡片
-                for (int cardId : new int[]{R.id.temperatureCard, R.id.humidityCard, R.id.coCard, R.id.co2Card, R.id.alcoholCard, R.id.oxygenCard, R.id.formicAcidCard}) {
+                for (int cardId : new int[]{R.id.temperatureCard, R.id.humidityCard, R.id.lightIntensityCard, R.id.flameStatusCard}) {
                     CardView card = findViewById(cardId);
                     if (isEventInsideView(e, card)) {
                         // 获取当前卡片的阈值 TextView
@@ -113,20 +113,20 @@ public class MainActivity extends AppCompatActivity {
                                 thresholdView = findViewById(R.id.humidityThreshold);
                                 break;
                             case "coCard":
-                                thresholdView = findViewById(R.id.coThreshold);
+                                thresholdView = findViewById(R.id.lightIntensityCard);
                                 break;
                             case "co2Card":
-                                thresholdView = findViewById(R.id.co2Threshold);
+                                thresholdView = findViewById(R.id.flameStatusCard);
                                 break;
-                            case "alcoholCard":
-                                thresholdView = findViewById(R.id.alcoholThreshold);
-                                break;
-                            case "oxygenCard":
-                                thresholdView = findViewById(R.id.oxygenThreshold);
-                                break;
-                            case "formicAcidCard":
-                                thresholdView = findViewById(R.id.formicAcidThreshold);
-                                break;
+//                            case "alcoholCard":
+//                                thresholdView = findViewById(R.id.alcoholThreshold);
+//                                break;
+//                            case "oxygenCard":
+//                                thresholdView = findViewById(R.id.oxygenThreshold);
+//                                break;
+//                            case "formicAcidCard":
+//                                thresholdView = findViewById(R.id.formicAcidThreshold);
+//                                break;
                         }
 
                         // 处理双击事件
@@ -140,10 +140,10 @@ public class MainActivity extends AppCompatActivity {
                                     cardName = "湿度";
                                     break;
                                 case "coCard":
-                                    cardName = "一氧化碳";
+                                    cardName = "光线强度";
                                     break;
                                 case "co2Card":
-                                    cardName = "二氧化碳";
+                                    cardName = "火焰状态";
                                     break;
                                 case "alcoholCard":
                                     cardName = "酒精";
@@ -167,11 +167,11 @@ public class MainActivity extends AppCompatActivity {
         // 为每个卡片设置触摸事件监听器
         setupCardDoubleTap(R.id.temperatureCard);
         setupCardDoubleTap(R.id.humidityCard);
-        setupCardDoubleTap(R.id.coCard);
-        setupCardDoubleTap(R.id.co2Card);
-        setupCardDoubleTap(R.id.alcoholCard);
-        setupCardDoubleTap(R.id.oxygenCard);
-        setupCardDoubleTap(R.id.formicAcidCard);
+        setupCardDoubleTap(R.id.lightIntensityCard);
+        setupCardDoubleTap(R.id.flameStatusCard);
+//        setupCardDoubleTap(R.id.alcoholCard);
+//        setupCardDoubleTap(R.id.oxygenCard);
+//        setupCardDoubleTap(R.id.formicAcidCard);
 
 
         // Create Handler to handle MQTT messages
@@ -323,20 +323,20 @@ public class MainActivity extends AppCompatActivity {
         // 获取警告图标
         ImageView temperatureAlertIcon = findViewById(R.id.temperatureAlertIcon);
         ImageView humidityAlertIcon = findViewById(R.id.humidityAlertIcon);
-        ImageView oxygenAlertIcon = findViewById(R.id.oxygenAlertIcon);
-        ImageView formicAcidAlertIcon = findViewById(R.id.formicAcidAlertIcon);
-        ImageView coAlertIcon = findViewById(R.id.coAlertIcon);
-        ImageView co2AlertIcon = findViewById(R.id.co2AlertIcon);
-        ImageView alcoholAlertIcon = findViewById(R.id.alcoholAlertIcon);
+//        ImageView oxygenAlertIcon = findViewById(R.id.oxygenAlertIcon);
+//        ImageView formicAcidAlertIcon = findViewById(R.id.formicAcidAlertIcon);
+//        ImageView coAlertIcon = findViewById(R.id.coAlertIcon);
+//        ImageView co2AlertIcon = findViewById(R.id.co2AlertIcon);
+//        ImageView alcoholAlertIcon = findViewById(R.id.alcoholAlertIcon);
 
         // 检查并显示警告图标
         temperatureAlertIcon.setVisibility(temperature > temperatureThreshold ? View.VISIBLE : View.GONE);
         humidityAlertIcon.setVisibility(humidity > humidityThreshold ? View.VISIBLE : View.GONE);
-        oxygenAlertIcon.setVisibility(oxygen < oxygenThreshold ? View.VISIBLE : View.GONE); // 氧气低于阈值时警告
-        formicAcidAlertIcon.setVisibility(formicAcid > formicAcidThreshold ? View.VISIBLE : View.GONE);
-        coAlertIcon.setVisibility(co > coThreshold ? View.VISIBLE : View.GONE);
-        co2AlertIcon.setVisibility(co2 > co2Threshold ? View.VISIBLE : View.GONE);
-        alcoholAlertIcon.setVisibility(alcohol > alcoholThreshold ? View.VISIBLE : View.GONE);
+//        oxygenAlertIcon.setVisibility(oxygen < oxygenThreshold ? View.VISIBLE : View.GONE); // 氧气低于阈值时警告
+//        formicAcidAlertIcon.setVisibility(formicAcid > formicAcidThreshold ? View.VISIBLE : View.GONE);
+//        coAlertIcon.setVisibility(co > coThreshold ? View.VISIBLE : View.GONE);
+//        co2AlertIcon.setVisibility(co2 > co2Threshold ? View.VISIBLE : View.GONE);
+//        alcoholAlertIcon.setVisibility(alcohol > alcoholThreshold ? View.VISIBLE : View.GONE);
     }
 
     private void updateCSBImage(ImageView imageView, String status, int defaultImage, int activeImage) {
