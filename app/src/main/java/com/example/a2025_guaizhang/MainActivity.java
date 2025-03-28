@@ -61,7 +61,7 @@ public class MainActivity extends AppCompatActivity {
 
     // 定义阈值变量
     private double tempThreshold = 25.0; // 默认温度阈值
-    private double humidityThreshold = 80.0;    // 默认湿度阈值
+    private double humidityThreshold = 90;    // 默认湿度阈值
     private double coThreshold = 50.0;          // 默认一氧化碳阈值
     private double co2Threshold = 1000.0;       // 默认二氧化碳阈值
     private double flameThreshold = 0.5;      // 默认酒精阈值
@@ -88,7 +88,7 @@ public class MainActivity extends AppCompatActivity {
 //        formicAcidText = findViewById(R.id.formicAcidText);
 
 //        saveThresholdButton = findViewById(R.id.saveThresholdButton);
-
+//
 //        // 设置点击事件
 //        saveThresholdButton.setOnClickListener(v -> {
 //            saveThresholdButton_callbk();
@@ -311,7 +311,7 @@ public class MainActivity extends AppCompatActivity {
 
 
         // 检查并显示警告图标
-        temperatureAlertIcon.setVisibility(temperature > tempThreshold ? View.VISIBLE : View.GONE);
+        temperatureAlertIcon.setVisibility(temperature <= tempThreshold ? View.VISIBLE : View.GONE);
         humidityAlertIcon.setVisibility(humidity > humidityThreshold ? View.VISIBLE : View.GONE);
         lightIcon.setVisibility(light <= lightThreshold ? View.VISIBLE : View.GONE); // 氧气低于阈值时警告
         fireIcon.setVisibility(fire == 1 ? View.VISIBLE : View.GONE);
@@ -440,6 +440,28 @@ public class MainActivity extends AppCompatActivity {
                             smokeThreshold = thresholdValue;
                             break;
                     }
+
+                    // 创建JSON对象并发送新的阈值
+                    JSONObject thresholdData = new JSONObject();
+                    try {
+                        thresholdData.put("temp_yuzi", tempThreshold);
+                        thresholdData.put("humi_yuzi", humidityThreshold);
+                        thresholdData.put("light_yuzi", lightThreshold);
+                        thresholdData.put("smoke_yuzi", smokeThreshold);
+
+                        // 发送MQTT消息
+                        if (client != null && client.isConnected()) {
+                            MqttMessage message = new MqttMessage(thresholdData.toString().getBytes(Charset.forName("UTF-8")));
+                            client.publish(mqttPubTopic, message);
+                            Toast.makeText(MainActivity.this, "阈值已更新并发送", Toast.LENGTH_SHORT).show();
+                        } else {
+                            Toast.makeText(MainActivity.this, "MQTT未连接，无法发送阈值", Toast.LENGTH_SHORT).show();
+                        }
+                    } catch (JSONException | MqttException e) {
+                        e.printStackTrace();
+                        Toast.makeText(MainActivity.this, "发送阈值失败", Toast.LENGTH_SHORT).show();
+                    }
+
                     dialog.dismiss(); // 关闭对话框
                 } else {
                     Toast.makeText(MainActivity.this, "输入的阈值不能为空", Toast.LENGTH_SHORT).show();
