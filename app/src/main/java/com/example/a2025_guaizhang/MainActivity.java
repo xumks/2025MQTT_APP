@@ -107,10 +107,10 @@ public class MainActivity extends AppCompatActivity {
                         String cardIdName = getResources().getResourceEntryName(cardId); // 获取资源名称
                         switch (cardIdName) {
                             case "temperatureCard":
-                                thresholdView = findViewById(R.id.temperatureThreshold);
+//                                thresholdView = findViewById(R.id.temperatureThreshold);
                                 break;
                             case "humidityCard":
-                                thresholdView = findViewById(R.id.humidityThreshold);
+//                                thresholdView = findViewById(R.id.humidityThreshold);
                                 break;
                             case "lightIntensityCard":
                                 thresholdView = findViewById(R.id.lightIntensityThreshold);
@@ -335,8 +335,8 @@ public class MainActivity extends AppCompatActivity {
 
     private void syncThresholdData() {
         // 获取输入的阈值数据
-        String temperatureThresholdStr = ((EditText) findViewById(R.id.temperatureThreshold)).getText().toString();
-        String humidityThresholdStr = ((EditText) findViewById(R.id.humidityThreshold)).getText().toString();
+//        String temperatureThresholdStr = ((EditText) findViewById(R.id.temperatureThreshold)).getText().toString();
+//        String humidityThresholdStr = ((EditText) findViewById(R.id.humidityThreshold)).getText().toString();
         String lightThresholdStr = ((EditText) findViewById(R.id.lightIntensityThreshold)).getText().toString();
         String smokeThresholdStr = ((EditText) findViewById(R.id.smokeConcentrationThreshold)).getText().toString();
 
@@ -346,8 +346,8 @@ public class MainActivity extends AppCompatActivity {
 
         try {
             // 将各个阈值放入 JSON 对象中
-            thresholdData.put("temp_yuzi", temperatureThresholdStr);
-            thresholdData.put("humi_yuzi", humidityThresholdStr);
+//            thresholdData.put("temp_yuzi", temperatureThresholdStr);
+//            thresholdData.put("humi_yuzi", humidityThresholdStr);
             thresholdData.put("light_yuzi", lightThresholdStr);
             thresholdData.put("smoke_yuzi", smokeThresholdStr);
 
