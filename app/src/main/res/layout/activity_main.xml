@@ -12,7 +12,7 @@
         android:id="@+id/titleTextView"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="家庭环境监测"
+        android:text="视力保护仪"
         android:textSize="24sp"
         android:textColor="@android:color/black"
         android:paddingTop="16dp"
@@ -21,136 +21,12 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.5" />
 
-    <!-- Temperature Card -->
-    <androidx.cardview.widget.CardView
-        android:id="@+id/temperatureCard"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        app:layout_constraintTop_toBottomOf="@id/titleTextView"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        android:layout_margin="16dp"
-        app:cardElevation="8dp"
-        app:cardCornerRadius="16dp"
-        app:cardBackgroundColor="@android:color/white">
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:padding="20dp"
-            android:gravity="center_vertical">
-
-            <ImageView
-                android:id="@+id/temperatureIcon"
-                android:layout_width="50dp"
-                android:layout_height="30dp"
-                android:src="@drawable/icon_wendu"
-                android:contentDescription="Temperature Icon"
-                android:layout_marginEnd="16dp" />
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical">
-
-                <TextView
-                    android:id="@+id/temperatureText"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="温度: --°C"
-                    android:textSize="14sp"
-                    android:textColor="@android:color/black" />
-
-<!--                <TextView-->
-<!--                    android:id="@+id/temperatureThreshold"-->
-<!--                    android:layout_width="wrap_content"-->
-<!--                    android:layout_height="wrap_content"-->
-<!--                    android:text="阈值: 25°C"-->
-<!--                    android:textSize="12sp"-->
-<!--                    android:textColor="@android:color/darker_gray" />-->
-            </LinearLayout>
-
-            <ImageView
-                android:id="@+id/temperatureAlertIcon"
-                android:layout_width="24dp"
-                android:layout_height="24dp"
-                android:src="@drawable/icon_konwen"
-                android:contentDescription="Temperature Alert"
-                android:visibility="gone"
-                android:layout_marginStart="16dp" />
-        </LinearLayout>
-    </androidx.cardview.widget.CardView>
-
-    <!-- Humidity Card -->
-    <androidx.cardview.widget.CardView
-        android:id="@+id/humidityCard"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        app:layout_constraintTop_toBottomOf="@id/temperatureCard"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        android:layout_margin="16dp"
-        app:cardElevation="8dp"
-        app:cardCornerRadius="16dp"
-        app:cardBackgroundColor="@android:color/white">
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:padding="20dp"
-            android:gravity="center_vertical">
-
-            <ImageView
-                android:id="@+id/humidityIcon"
-                android:layout_width="50dp"
-                android:layout_height="30dp"
-                android:src="@drawable/icon_shidu"
-                android:contentDescription="Humidity Icon"
-                android:layout_marginEnd="16dp" />
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical">
-
-                <TextView
-                    android:id="@+id/humidityText"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="湿度: --%"
-                    android:textSize="14sp"
-                    android:textColor="@android:color/black" />
-
-<!--                <TextView-->
-<!--                    android:id="@+id/humidityThreshold"-->
-<!--                    android:layout_width="wrap_content"-->
-<!--                    android:layout_height="wrap_content"-->
-<!--                    android:text="阈值: 90%"-->
-<!--                    android:textSize="12sp"-->
-<!--                    android:textColor="@android:color/darker_gray" />-->
-            </LinearLayout>
-
-            <ImageView
-                android:id="@+id/humidityAlertIcon"
-                android:layout_width="24dp"
-                android:layout_height="24dp"
-                android:src="@drawable/icon_fan"
-                android:contentDescription="Humidity Alert"
-                android:visibility="gone"
-                android:layout_marginStart="16dp" />
-        </LinearLayout>
-    </androidx.cardview.widget.CardView>
-
     <!-- Light Intensity Card -->
     <androidx.cardview.widget.CardView
         android:id="@+id/lightIntensityCard"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        app:layout_constraintTop_toBottomOf="@id/humidityCard"
+        app:layout_constraintTop_toBottomOf="@id/titleTextView"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         android:layout_margin="16dp"
@@ -191,7 +67,7 @@
                     android:id="@+id/lightIntensityThreshold"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="阈值: 40lux"
+                    android:text="阈值: 60lux"
                     android:textSize="12sp"
                     android:textColor="@android:color/darker_gray" />
             </LinearLayout>
@@ -207,9 +83,9 @@
         </LinearLayout>
     </androidx.cardview.widget.CardView>
 
-    <!-- Flame Status Card -->
+    <!-- Posture Distance Card -->
     <androidx.cardview.widget.CardView
-        android:id="@+id/flameStatusCard"
+        android:id="@+id/postureDistanceCard"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         app:layout_constraintTop_toBottomOf="@id/lightIntensityCard"
@@ -228,11 +104,11 @@
             android:gravity="center_vertical">
 
             <ImageView
-                android:id="@+id/flameStatusIcon"
+                android:id="@+id/postureDistanceIcon"
                 android:layout_width="50dp"
                 android:layout_height="30dp"
-                android:src="@drawable/icon_fire"
-                android:contentDescription="Flame Status Icon"
+                android:src="@drawable/icon_wendu"
+                android:contentDescription="Posture Distance Icon"
                 android:layout_marginEnd="16dp" />
 
             <LinearLayout
@@ -242,39 +118,39 @@
                 android:orientation="vertical">
 
                 <TextView
-                    android:id="@+id/flameStatusText"
+                    android:id="@+id/postureDistanceText"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="火焰状态: --"
+                    android:text="坐姿距离: --cm"
                     android:textSize="14sp"
                     android:textColor="@android:color/black" />
 
-<!--                <TextView-->
-<!--                    android:id="@+id/flameStatusThreshold"-->
-<!--                    android:layout_width="wrap_content"-->
-<!--                    android:layout_height="wrap_content"-->
-<!--                    android:text="阈值: 无"-->
-<!--                    android:textSize="12sp"-->
-<!--                    android:textColor="@android:color/darker_gray" />-->
+                <TextView
+                    android:id="@+id/postureDistanceThreshold"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="阈值: 30cm"
+                    android:textSize="12sp"
+                    android:textColor="@android:color/darker_gray" />
             </LinearLayout>
 
             <ImageView
-                android:id="@+id/flameStatusAlertIcon"
+                android:id="@+id/postureDistanceAlertIcon"
                 android:layout_width="24dp"
                 android:layout_height="24dp"
                 android:src="@drawable/icon_alarm"
-                android:contentDescription="Flame Status Alert"
+                android:contentDescription="Posture Distance Alert"
                 android:visibility="gone"
                 android:layout_marginStart="16dp" />
         </LinearLayout>
     </androidx.cardview.widget.CardView>
 
-    <!-- Smoke Concentration Card -->
+    <!-- Eye Distance Card -->
     <androidx.cardview.widget.CardView
-        android:id="@+id/smokeConcentrationCard"
+        android:id="@+id/eyeDistanceCard"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        app:layout_constraintTop_toBottomOf="@id/flameStatusCard"
+        app:layout_constraintTop_toBottomOf="@id/postureDistanceCard"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         android:layout_margin="16dp"
@@ -290,11 +166,11 @@
             android:gravity="center_vertical">
 
             <ImageView
-                android:id="@+id/smokeConcentrationIcon"
+                android:id="@+id/eyeDistanceIcon"
                 android:layout_width="50dp"
                 android:layout_height="30dp"
-                android:src="@drawable/icon_yanwu"
-                android:contentDescription="Smoke Concentration Icon"
+                android:src="@drawable/icon_shidu"
+                android:contentDescription="Eye Distance Icon"
                 android:layout_marginEnd="16dp" />
 
             <LinearLayout
@@ -304,28 +180,82 @@
                 android:orientation="vertical">
 
                 <TextView
-                    android:id="@+id/smokeConcentrationText"
+                    android:id="@+id/eyeDistanceText"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="烟雾浓度: --ppm"
+                    android:text="用眼距离: --cm"
                     android:textSize="14sp"
                     android:textColor="@android:color/black" />
 
                 <TextView
-                    android:id="@+id/smokeConcentrationThreshold"
+                    android:id="@+id/eyeDistanceThreshold"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="阈值: 100ppm"
+                    android:text="阈值: 25cm"
                     android:textSize="12sp"
                     android:textColor="@android:color/darker_gray" />
             </LinearLayout>
 
             <ImageView
-                android:id="@+id/smokeConcentrationAlertIcon"
+                android:id="@+id/eyeDistanceAlertIcon"
                 android:layout_width="24dp"
                 android:layout_height="24dp"
                 android:src="@drawable/icon_alarm"
-                android:contentDescription="Smoke Concentration Alert"
+                android:contentDescription="Eye Distance Alert"
+                android:visibility="gone"
+                android:layout_marginStart="16dp" />
+        </LinearLayout>
+    </androidx.cardview.widget.CardView>
+
+    <!-- Warning Status Card -->
+    <androidx.cardview.widget.CardView
+        android:id="@+id/warningStatusCard"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        app:layout_constraintTop_toBottomOf="@id/eyeDistanceCard"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_margin="16dp"
+        app:cardElevation="8dp"
+        app:cardCornerRadius="16dp"
+        app:cardBackgroundColor="@android:color/white">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:padding="20dp"
+            android:gravity="center_vertical">
+
+            <ImageView
+                android:id="@+id/warningStatusIcon"
+                android:layout_width="50dp"
+                android:layout_height="30dp"
+                android:src="@drawable/icon_alarm"
+                android:contentDescription="Warning Status Icon"
+                android:layout_marginEnd="16dp" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/warningStatusText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="警告状态: 正常"
+                    android:textSize="14sp"
+                    android:textColor="@android:color/black" />
+            </LinearLayout>
+
+            <ImageView
+                android:id="@+id/warningStatusAlertIcon"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:src="@drawable/icon_alarm"
+                android:contentDescription="Warning Status Alert"
                 android:visibility="gone"
                 android:layout_marginStart="16dp" />
         </LinearLayout>

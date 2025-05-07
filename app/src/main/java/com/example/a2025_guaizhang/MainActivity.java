@@ -44,8 +44,8 @@ public class MainActivity extends AppCompatActivity {
     private String userName = "emqx";
     private String passWord = "public";
     private String mqttId = "mqttdemo111";
-    private String mqttSubTopic = "hh_jshj";      //接收下位机
-    private String mqttPubTopic = "hh_jshj";      //下发指令给下位机
+    private String mqttSubTopic = "znsl";      //接收下位机
+    private String mqttPubTopic = "znsl_cmd";      //下发指令给下位机
 
     private Handler handler;
     private MqttClient client;
@@ -53,73 +53,52 @@ public class MainActivity extends AppCompatActivity {
     private ScheduledExecutorService scheduler;
 
     // UI components
-    private TextView temperatureText, humidityText, lightIntensityText, smokeConcentrationText, flameStatusText;
+    private TextView lightIntensityText, postureDistanceText, eyeDistanceText, warningStatusText;
     private Button saveThresholdButton;
 
     private GestureDetector gestureDetector;
     private boolean isClickable = true; // 标记是否可以点击
 
     // 定义阈值变量
-    private double tempThreshold = 25.0; // 默认温度阈值
-    private double humidityThreshold = 90;    // 默认湿度阈值
-    private double coThreshold = 50.0;          // 默认一氧化碳阈值
-    private double co2Threshold = 1000.0;       // 默认二氧化碳阈值
-    private double flameThreshold = 0.5;      // 默认酒精阈值
-    private double lightThreshold = 40;      // 默认氧气阈值
-    private double smokeThreshold = 100.0;  // 默认甲酸阈值
+    private int lightThreshold = 60;      // 默认光线阈值
+    private int postureThreshold = 30;    // 默认坐姿距离阈值
+    private int eyeThreshold = 25;        // 默认用眼距离阈值
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-
         // Initialize MQTT
         init();
         startReconnect();
-        
 
-        temperatureText = findViewById(R.id.temperatureText);
-        humidityText = findViewById(R.id.humidityText);
+        // Initialize UI components
         lightIntensityText = findViewById(R.id.lightIntensityText);
-        smokeConcentrationText = findViewById(R.id.smokeConcentrationText);
-        flameStatusText = findViewById(R.id.flameStatusText);
-//        oxygenText = findViewById(R.id.oxygenText);
-//        formicAcidText = findViewById(R.id.formicAcidText);
-
-//        saveThresholdButton = findViewById(R.id.saveThresholdButton);
-//
-//        // 设置点击事件
-//        saveThresholdButton.setOnClickListener(v -> {
-//            saveThresholdButton_callbk();
-//        });
+        postureDistanceText = findViewById(R.id.postureDistanceText);
+        eyeDistanceText = findViewById(R.id.eyeDistanceText);
+        warningStatusText = findViewById(R.id.warningStatusText);
 
         // 初始化 GestureDetector
         gestureDetector = new GestureDetector(this, new GestureDetector.SimpleOnGestureListener() {
             @Override
             public boolean onDoubleTap(MotionEvent e) {
                 // 查找点击的卡片
-                for (int cardId : new int[]{R.id.temperatureCard, R.id.humidityCard, R.id.lightIntensityCard, R.id.flameStatusCard, R.id.smokeConcentrationCard}) {
+                for (int cardId : new int[]{R.id.lightIntensityCard, R.id.postureDistanceCard, R.id.eyeDistanceCard}) {
                     CardView card = findViewById(cardId);
                     if (isEventInsideView(e, card)) {
                         // 获取当前卡片的阈值 TextView
                         TextView thresholdView = null;
                         String cardIdName = getResources().getResourceEntryName(cardId); // 获取资源名称
                         switch (cardIdName) {
-                            case "temperatureCard":
-//                                thresholdView = findViewById(R.id.temperatureThreshold);
-                                break;
-                            case "humidityCard":
-//                                thresholdView = findViewById(R.id.humidityThreshold);
-                                break;
                             case "lightIntensityCard":
                                 thresholdView = findViewById(R.id.lightIntensityThreshold);
                                 break;
-//                            case "flameStatusCard":
-//                                thresholdView = findViewById(R.id.flameStatusCard);
-//                                break;
-                            case "smokeConcentrationCard":
-                                thresholdView = findViewById(R.id.smokeConcentrationThreshold);
+                            case "postureDistanceCard":
+                                thresholdView = findViewById(R.id.postureDistanceThreshold);
+                                break;
+                            case "eyeDistanceCard":
+                                thresholdView = findViewById(R.id.eyeDistanceThreshold);
                                 break;
                         }
 
@@ -127,20 +106,14 @@ public class MainActivity extends AppCompatActivity {
                         if (thresholdView != null) {
                             String cardName = "";
                             switch (cardIdName) {
-                                case "temperatureCard":
-                                    cardName = "温度";
-                                    break;
-                                case "humidityCard":
-                                    cardName = "湿度";
-                                    break;
                                 case "lightIntensityCard":
                                     cardName = "光线强度";
                                     break;
-                                case "flameStatusCard":
-                                    cardName = "火焰状态";
+                                case "postureDistanceCard":
+                                    cardName = "坐姿距离";
                                     break;
-                                case "smokeConcentrationCard":
-                                    cardName = "烟雾浓度";
+                                case "eyeDistanceCard":
+                                    cardName = "用眼距离";
                                     break;
                             }
                             handleDoubleTap(thresholdView, cardName);
@@ -153,13 +126,9 @@ public class MainActivity extends AppCompatActivity {
         });
 
         // 为每个卡片设置触摸事件监听器
-        setupCardDoubleTap(R.id.temperatureCard);
-        setupCardDoubleTap(R.id.humidityCard);
         setupCardDoubleTap(R.id.lightIntensityCard);
-        setupCardDoubleTap(R.id.flameStatusCard);
-        setupCardDoubleTap(R.id.smokeConcentrationCard);
-
-
+        setupCardDoubleTap(R.id.postureDistanceCard);
+        setupCardDoubleTap(R.id.eyeDistanceCard);
 
         // Create Handler to handle MQTT messages
         handler = new Handler(msg -> {
@@ -199,6 +168,7 @@ public class MainActivity extends AppCompatActivity {
         int height = view.getHeight();
         return event.getRawX() >= x && event.getRawX() <= x + width && event.getRawY() >= y && event.getRawY() <= y + height;
     }
+
     private void init() {
         try {
             client = new MqttClient(host, mqttId, new MemoryPersistence());
@@ -269,116 +239,43 @@ public class MainActivity extends AppCompatActivity {
 
     private void handleReceivedData(JSONObject jsonObject) {
         try {
-            // Handle ultrasound images
-            String temperature_valstr = jsonObject.optString("temp", "0");
-            String humidity_valstr = jsonObject.optString("humi", "0");
-            String fire_valstr = jsonObject.optString("fire", "0");
-            String light_valstr = jsonObject.optString("light", "0");
-            String smoke_valstr = jsonObject.optString("smoke", "0");
-
-
             // 解析传感器数据
-            double temperature = Double.parseDouble(jsonObject.optString("temp", "0"));
-            double humidity = Double.parseDouble(jsonObject.optString("humi", "0"));
-            double fire = Double.parseDouble(jsonObject.optString("fire", "0"));
-            double light = Double.parseDouble(jsonObject.optString("light", "0"));
-            double smoke = Double.parseDouble(jsonObject.optString("smoke", "0"));
+            int light = jsonObject.optInt("light", 0);
+            int postureDist = jsonObject.optInt("posture_dist", 0);
+            int eyeDist = jsonObject.optInt("eye_dist", 0);
+            int warning = jsonObject.optInt("warning", 0);
 
+            // 更新UI
+            runOnUiThread(() -> {
+                lightIntensityText.setText("光线强度: " + light + "lux");
+                postureDistanceText.setText("坐姿距离: " + postureDist + "cm");
+                eyeDistanceText.setText("用眼距离: " + eyeDist + "cm");
 
-            // 更新温度、湿度、PM2.5、甲醛、烟雾浓度
-            temperatureText.setText("温度: " + temperature_valstr + "°C");
-            humidityText.setText("湿度: " + humidity_valstr + "%");
-            lightIntensityText.setText("光线强度: " + light_valstr + "lux");
-            smokeConcentrationText.setText("烟雾浓度: " + smoke_valstr + "ppm");
-            flameStatusText.setText("火焰状态: " + fire_valstr);
+                String warningStatus = warning == 1 ? "警告" : "正常";
+                warningStatusText.setText("警告状态: " + warningStatus);
 
-            // 检查是否超过阈值并显示警告图标
-            checkThreshold(temperature, humidity, fire, light, smoke);
+                // 检查是否超过阈值并显示警告图标
+                checkThreshold(light, postureDist, eyeDist, warning);
+            });
 
         } catch (Exception e) {
             e.printStackTrace();
         }
     }
 
-
-    private void checkThreshold(double temperature, double humidity, double fire, double light, double smoke) {
+    private void checkThreshold(int light, int postureDist, int eyeDist, int warning) {
         // 获取警告图标
-        ImageView temperatureAlertIcon = findViewById(R.id.temperatureAlertIcon);
-        ImageView humidityAlertIcon = findViewById(R.id.humidityAlertIcon);
-        ImageView lightIcon = findViewById(R.id.lightIntensityAlertIcon);
-        ImageView fireIcon = findViewById(R.id.flameStatusAlertIcon);
-        ImageView smokeIcon = findViewById(R.id.smokeConcentrationAlertIcon);
-
+        ImageView lightAlertIcon = findViewById(R.id.lightIntensityAlertIcon);
+        ImageView postureAlertIcon = findViewById(R.id.postureDistanceAlertIcon);
+        ImageView eyeAlertIcon = findViewById(R.id.eyeDistanceAlertIcon);
+        ImageView warningAlertIcon = findViewById(R.id.warningStatusAlertIcon);
 
         // 检查并显示警告图标
-        temperatureAlertIcon.setVisibility(temperature <= tempThreshold ? View.VISIBLE : View.GONE);
-        humidityAlertIcon.setVisibility(humidity > humidityThreshold ? View.VISIBLE : View.GONE);
-        lightIcon.setVisibility(light <= lightThreshold ? View.VISIBLE : View.GONE); // 氧气低于阈值时警告
-        fireIcon.setVisibility(fire == 1 ? View.VISIBLE : View.GONE);
-        smokeIcon.setVisibility(smoke > smokeThreshold ? View.VISIBLE : View.GONE);
+        lightAlertIcon.setVisibility(light < lightThreshold ? View.VISIBLE : View.GONE);
+        postureAlertIcon.setVisibility(postureDist < postureThreshold ? View.VISIBLE : View.GONE);
+        eyeAlertIcon.setVisibility(eyeDist < eyeThreshold ? View.VISIBLE : View.GONE);
+//        warningAlertIcon.setVisibility(warning == 1 ? View.VISIBLE : View.GONE);
     }
-
-    private void updateCSBImage(ImageView imageView, String status, int defaultImage, int activeImage) {
-        if ("1".equals(status)) {
-            imageView.setImageResource(activeImage);
-        } else {
-            imageView.setImageResource(defaultImage);
-        }
-    }
-
-    private void saveThresholdButton_callbk() {
-        // 同步数据
-        syncThresholdData();
-        // 显示提示信息
-        Toast.makeText(MainActivity.this, "各项传感器阈值设置成功", Toast.LENGTH_SHORT).show();
-    }
-
-    private void syncThresholdData() {
-        // 获取输入的阈值数据
-//        String temperatureThresholdStr = ((EditText) findViewById(R.id.temperatureThreshold)).getText().toString();
-//        String humidityThresholdStr = ((EditText) findViewById(R.id.humidityThreshold)).getText().toString();
-        String lightThresholdStr = ((EditText) findViewById(R.id.lightIntensityThreshold)).getText().toString();
-        String smokeThresholdStr = ((EditText) findViewById(R.id.smokeConcentrationThreshold)).getText().toString();
-
-
-        // 创建一个 JSON 对象来封装数据
-        JSONObject thresholdData = new JSONObject();
-
-        try {
-            // 将各个阈值放入 JSON 对象中
-//            thresholdData.put("temp_yuzi", temperatureThresholdStr);
-//            thresholdData.put("humi_yuzi", humidityThresholdStr);
-            thresholdData.put("light_yuzi", lightThresholdStr);
-            thresholdData.put("smoke_yuzi", smokeThresholdStr);
-
-        } catch (JSONException e) {
-            e.printStackTrace();
-        }
-
-        // 打印输出 JSON 数据用于调试
-        System.out.println("Sending threshold data: " + thresholdData.toString());
-
-        // 通过 MQTT 或其他方式发送数据
-        sendTimeDataToWristband(thresholdData);
-    }
-
-    // 发送时间数据到手环
-    private void sendTimeDataToWristband(JSONObject timeData) {
-        if (client != null && client.isConnected()) {
-            try {
-                // 发送时间数据到手环的订阅主题
-                MqttMessage message = new MqttMessage(timeData.toString().getBytes(Charset.forName("UTF-8")));
-                client.publish(mqttPubTopic, message);
-//                Toast.makeText(MainActivity.this, "湿度同步成功", Toast.LENGTH_SHORT).show();
-            } catch (MqttException e) {
-                e.printStackTrace();
-                Toast.makeText(MainActivity.this, "发送同步失败", Toast.LENGTH_SHORT).show();
-            }
-        } else {
-            Toast.makeText(MainActivity.this, "MQTT连接失败，无法同步", Toast.LENGTH_SHORT).show();
-        }
-    }
-
 
     private void setupCardDoubleTap(int cardId) {
         CardView card = findViewById(cardId);
@@ -390,13 +287,6 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
-
-    /**
-     * 处理双击事件
-     *
-     * @param thresholdView 阈值 TextView
-     * @param cardName      卡片名称
-     */
     private void handleDoubleTap(TextView thresholdView, String cardName) {
         // 创建对话框
         android.app.AlertDialog.Builder builder = new android.app.AlertDialog.Builder(this);
@@ -419,35 +309,28 @@ public class MainActivity extends AppCompatActivity {
                 // 获取用户输入的值
                 String newThreshold = inputEditText.getText().toString().trim();
                 if (!newThreshold.isEmpty()) {
-                    double thresholdValue = Double.parseDouble(newThreshold);
-                    thresholdView.setText("阈值: " + newThreshold);
+                    int thresholdValue = Integer.parseInt(newThreshold);
+                    thresholdView.setText("阈值: " + newThreshold + (cardName.equals("光线强度") ? "lux" : "cm"));
 
                     // 根据卡片名称更新对应的阈值
                     switch (cardName) {
-                        case "温度":
-                            tempThreshold = thresholdValue;
-                            break;
-                        case "湿度":
-                            humidityThreshold = thresholdValue;
-                            break;
-                        case "火焰状态":
-                            flameThreshold = thresholdValue;
-                            break;
                         case "光线强度":
                             lightThreshold = thresholdValue;
                             break;
-                        case "烟雾浓度":
-                            smokeThreshold = thresholdValue;
+                        case "坐姿距离":
+                            postureThreshold = thresholdValue;
+                            break;
+                        case "用眼距离":
+                            eyeThreshold = thresholdValue;
                             break;
                     }
 
                     // 创建JSON对象并发送新的阈值
                     JSONObject thresholdData = new JSONObject();
                     try {
-                        thresholdData.put("temp_yuzi", tempThreshold);
-                        thresholdData.put("humi_yuzi", humidityThreshold);
-                        thresholdData.put("light_yuzi", lightThreshold);
-                        thresholdData.put("smoke_yuzi", smokeThreshold);
+                        thresholdData.put("light_th", lightThreshold);
+                        thresholdData.put("posture_th", postureThreshold);
+                        thresholdData.put("eye_th", eyeThreshold);
 
                         // 发送MQTT消息
                         if (client != null && client.isConnected()) {
