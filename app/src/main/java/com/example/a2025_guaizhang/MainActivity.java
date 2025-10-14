@@ -145,9 +145,11 @@ public class MainActivity extends AppCompatActivity {
                     break;
                 case 30: // MQTT connection failed
                     Toast.makeText(MainActivity.this, "Connection failed", Toast.LENGTH_SHORT).show();
+                    updateConnectionStatus(false);
                     break;
                 case 31: // MQTT connection succeeded
                     Toast.makeText(MainActivity.this, "Connection successful", Toast.LENGTH_SHORT).show();
+                    updateConnectionStatus(true);
                     try {
                         client.subscribe(mqttSubTopic, 2);
                     } catch (MqttException e) {
@@ -183,6 +185,7 @@ public class MainActivity extends AppCompatActivity {
                 @Override
                 public void connectionLost(Throwable cause) {
                     System.out.println("MQTT connection lost");
+                    updateConnectionStatus(false);
                     // 连接丢失后，尝试重连
                     MqttConnect();
                 }
@@ -247,15 +250,19 @@ public class MainActivity extends AppCompatActivity {
 
             // 更新UI
             runOnUiThread(() -> {
-                lightIntensityText.setText("光线强度: " + light + "lux");
-                postureDistanceText.setText("坐姿距离: " + postureDist + "cm");
-                eyeDistanceText.setText("用眼距离: " + eyeDist + "cm");
+                lightIntensityText.setText(light + " lux");
+                postureDistanceText.setText(postureDist + " cm");
+                eyeDistanceText.setText(eyeDist + " cm");
 
                 String warningStatus = warning == 1 ? "警告" : "正常";
-                warningStatusText.setText("警告状态: " + warningStatus);
+                int warningColor = warning == 1 ? getResources().getColor(android.R.color.holo_red_dark) :
+                        getResources().getColor(android.R.color.holo_green_dark);
+                warningStatusText.setText(warningStatus);
+                warningStatusText.setTextColor(warningColor);
 
-                // 检查是否超过阈值并显示警告图标
+                // 检查是否超过阈值并显示警告图标和更新状态指示器
                 checkThreshold(light, postureDist, eyeDist, warning);
+                updateStatusIndicators(light, postureDist, eyeDist);
             });
 
         } catch (Exception e) {
@@ -274,7 +281,7 @@ public class MainActivity extends AppCompatActivity {
         lightAlertIcon.setVisibility(light < lightThreshold ? View.VISIBLE : View.GONE);
         postureAlertIcon.setVisibility(postureDist < postureThreshold ? View.VISIBLE : View.GONE);
         eyeAlertIcon.setVisibility(eyeDist < eyeThreshold ? View.VISIBLE : View.GONE);
-//        warningAlertIcon.setVisibility(warning == 1 ? View.VISIBLE : View.GONE);
+        warningAlertIcon.setVisibility(warning == 1 ? View.VISIBLE : View.GONE);
     }
 
     private void setupCardDoubleTap(int cardId) {
@@ -310,7 +317,7 @@ public class MainActivity extends AppCompatActivity {
                 String newThreshold = inputEditText.getText().toString().trim();
                 if (!newThreshold.isEmpty()) {
                     int thresholdValue = Integer.parseInt(newThreshold);
-                    thresholdView.setText("阈值: " + newThreshold + (cardName.equals("光线强度") ? "lux" : "cm"));
+                    thresholdView.setText("阈值: " + newThreshold + (cardName.equals("光线强度") ? " lux" : " cm"));
 
                     // 根据卡片名称更新对应的阈值
                     switch (cardName) {
@@ -357,5 +364,63 @@ public class MainActivity extends AppCompatActivity {
         });
         android.app.AlertDialog dialog = builder.create();
         dialog.show();
+    }
+
+    // 更新连接状态显示
+    private void updateConnectionStatus(boolean isConnected) {
+        runOnUiThread(() -> {
+            View connectionStatus = findViewById(R.id.connectionStatus);
+            TextView connectionStatusText = findViewById(R.id.connectionStatusText);
+
+            if (isConnected) {
+                connectionStatus.setBackgroundResource(R.drawable.circle_online);
+                connectionStatusText.setText("在线");
+            } else {
+                connectionStatus.setBackgroundResource(R.drawable.circle_offline);
+                connectionStatusText.setText("离线");
+            }
+        });
+    }
+
+    // 更新状态指示器
+    private void updateStatusIndicators(int light, int postureDist, int eyeDist) {
+        runOnUiThread(() -> {
+            // 更新光线强度状态
+            View lightStatus = findViewById(R.id.lightIntensityStatus);
+            lightStatus.setBackgroundResource(light < lightThreshold ?
+                    R.drawable.circle_warning : R.drawable.circle_normal);
+
+            // 更新坐姿距离状态
+            View postureStatus = findViewById(R.id.postureDistanceStatus);
+            postureStatus.setBackgroundResource(postureDist < postureThreshold ?
+                    R.drawable.circle_warning : R.drawable.circle_normal);
+
+            // 更新用眼距离状态
+            View eyeStatus = findViewById(R.id.eyeDistanceStatus);
+            eyeStatus.setBackgroundResource(eyeDist < eyeThreshold ?
+                    R.drawable.circle_warning : R.drawable.circle_normal);
+
+            // 更新警告状态指示器
+            View warningStatus = findViewById(R.id.warningStatusIndicator);
+            boolean hasWarning = (light < lightThreshold) || (postureDist < postureThreshold) || (eyeDist < eyeThreshold);
+            warningStatus.setBackgroundResource(hasWarning ?
+                    R.drawable.circle_warning : R.drawable.circle_normal);
+        });
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        // 关闭MQTT连接和调度器
+        if (scheduler != null && !scheduler.isShutdown()) {
+            scheduler.shutdown();
+        }
+        if (client != null && client.isConnected()) {
+            try {
+                client.disconnect();
+            } catch (MqttException e) {
+                e.printStackTrace();
+            }
+        }
     }
 }
