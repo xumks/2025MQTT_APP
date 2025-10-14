@@ -3,6 +3,7 @@ package com.example.a2025_guaizhang;
 import android.Manifest;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.media.MediaPlayer;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
@@ -64,10 +65,21 @@ public class MainActivity extends AppCompatActivity {
     private int postureThreshold = 30;    // 默认坐姿距离阈值
     private int eyeThreshold = 25;        // 默认用眼距离阈值
 
+    // 音频播放器
+    private MediaPlayer mediaPlayer;
+
+    // 记录上一次的状态
+    private boolean lastLightNormal = true;
+    private boolean lastPostureNormal = true;
+    private boolean lastEyeNormal = true;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+
+        // 初始化音频播放器
+        initMediaPlayer();
 
         // Initialize MQTT
         init();
@@ -159,6 +171,25 @@ public class MainActivity extends AppCompatActivity {
             }
             return true;
         });
+    }
+
+    private void initMediaPlayer() {
+        // 初始化MediaPlayer
+        mediaPlayer = new MediaPlayer();
+    }
+
+    private void playAlertSound(int soundResource) {
+        try {
+            if (mediaPlayer.isPlaying()) {
+                mediaPlayer.stop();
+            }
+            mediaPlayer.reset();
+            mediaPlayer = MediaPlayer.create(this, soundResource);
+            mediaPlayer.setVolume(1.0f, 1.0f);
+            mediaPlayer.start();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
     private boolean isEventInsideView(MotionEvent event, View view) {
@@ -263,11 +294,44 @@ public class MainActivity extends AppCompatActivity {
                 // 检查是否超过阈值并显示警告图标和更新状态指示器
                 checkThreshold(light, postureDist, eyeDist, warning);
                 updateStatusIndicators(light, postureDist, eyeDist);
+
+                // 检查状态变化并播放报警音
+                checkStatusChangeAndPlaySound(light, postureDist, eyeDist);
             });
 
         } catch (Exception e) {
             e.printStackTrace();
         }
+    }
+
+    private void checkStatusChangeAndPlaySound(int light, int postureDist, int eyeDist) {
+        // 检查当前状态
+        boolean currentLightNormal = light >= lightThreshold;
+        boolean currentPostureNormal = postureDist >= postureThreshold;
+        boolean currentEyeNormal = eyeDist >= eyeThreshold;
+
+        // 检查光线状态变化（正常→异常）
+        if (lastLightNormal && !currentLightNormal) {
+            playAlertSound(R.raw.alert_1); // 播放1.mp3
+            Toast.makeText(this, "光线强度异常！", Toast.LENGTH_SHORT).show();
+        }
+
+        // 检查坐姿状态变化（正常→异常）
+        if (lastPostureNormal && !currentPostureNormal) {
+            playAlertSound(R.raw.alert_2); // 播放2.mp3
+            Toast.makeText(this, "坐姿距离异常！", Toast.LENGTH_SHORT).show();
+        }
+
+        // 检查用眼距离状态变化（正常→异常）
+        if (lastEyeNormal && !currentEyeNormal) {
+            playAlertSound(R.raw.alert_3); // 播放3.mp3
+            Toast.makeText(this, "用眼距离异常！", Toast.LENGTH_SHORT).show();
+        }
+
+        // 更新上一次的状态记录
+        lastLightNormal = currentLightNormal;
+        lastPostureNormal = currentPostureNormal;
+        lastEyeNormal = currentEyeNormal;
     }
 
     private void checkThreshold(int light, int postureDist, int eyeDist, int warning) {
@@ -411,6 +475,15 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        // 释放MediaPlayer资源
+        if (mediaPlayer != null) {
+            if (mediaPlayer.isPlaying()) {
+                mediaPlayer.stop();
+            }
+            mediaPlayer.release();
+            mediaPlayer = null;
+        }
+
         // 关闭MQTT连接和调度器
         if (scheduler != null && !scheduler.isShutdown()) {
             scheduler.shutdown();
