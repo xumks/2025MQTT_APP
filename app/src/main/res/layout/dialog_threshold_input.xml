@@ -5,10 +5,18 @@
     android:orientation="vertical"
     android:padding="16dp">
 
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="请输入新的阈值："
+        android:textSize="16sp"
+        android:layout_marginBottom="12dp" />
+
     <EditText
         android:id="@+id/thresholdInput"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="请输入阈值"
-        android:inputType="numberDecimal" />
+        android:hint="输入数值"
+        android:inputType="number"
+        android:maxLines="1"/>
 </LinearLayout>

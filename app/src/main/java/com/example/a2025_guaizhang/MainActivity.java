@@ -1,27 +1,33 @@
 package com.example.a2025_guaizhang;
 
 import android.Manifest;
-import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.media.MediaPlayer;
-import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
-import android.os.Message;
-import android.telephony.SmsManager;
+import android.os.Looper;
 import android.view.GestureDetector;
+import android.view.LayoutInflater;
 import android.view.MotionEvent;
+import android.view.View;
+import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.TextView;
-import android.view.View;
-import android.widget.Button;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.cardview.widget.CardView;
 import androidx.core.app.ActivityCompat;
-import androidx.core.content.ContextCompat;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.google.android.material.bottomnavigation.BottomNavigationView;
+import com.google.gson.Gson;
+import com.google.gson.reflect.TypeToken;
 
 import org.eclipse.paho.client.mqttv3.IMqttDeliveryToken;
 import org.eclipse.paho.client.mqttv3.MqttCallback;
@@ -34,161 +40,190 @@ import org.eclipse.paho.client.mqttv3.persist.MemoryPersistence;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.Locale;
+import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
 public class MainActivity extends AppCompatActivity {
 
+    // MQTT配置 - 根据你的ESP01S修改
     private String host = "tcp://broker.emqx.io:1883";
-    private String userName = "emqx";
+    private String userName = "emqx28APP";
     private String passWord = "public";
-    private String mqttId = "mqttdemo111";
-    private String mqttSubTopic = "znsl";      //接收下位机
-    private String mqttPubTopic = "znsl_cmd";      //下发指令给下位机
+    private String mqttId = "mqtt_eye_protect_" + System.currentTimeMillis(); // 使用唯一ID
+    private String mqttSubTopic = "znhyy/from_esp";      // 接收下位机
+    private String mqttPubTopic = "znhyy/to_esp";  // 下发指令
 
-    private Handler handler;
+    // Handler
+    private Handler mainHandler;
+
+    // MQTT相关
     private MqttClient client;
     private MqttConnectOptions options;
-    private ScheduledExecutorService scheduler;
+    private ScheduledExecutorService reconnectExecutor;
+    private ExecutorService mqttExecutor;
 
-    // UI components
-    private TextView lightIntensityText, postureDistanceText, eyeDistanceText, warningStatusText;
-    private Button saveThresholdButton;
+    // UI组件
+    private TextView lightIntensityText, postureDistanceText, eyeTimeText, warningStatusText;
+    private TextView lightIntensityThreshold, postureDistanceThreshold, eyeTimeThreshold;
+    private TextView todayTotalTime, todayWarningCount, todayAverageTime;
+
+    private RecyclerView historyRecyclerView;
+    private HistoryAdapter historyAdapter;
 
     private GestureDetector gestureDetector;
-    private boolean isClickable = true; // 标记是否可以点击
 
-    // 定义阈值变量
-    private int lightThreshold = 60;      // 默认光线阈值
-    private int postureThreshold = 30;    // 默认坐姿距离阈值
-    private int eyeThreshold = 25;        // 默认用眼距离阈值
+    // 阈值变量
+    private int lightThreshold = 50;
+    private int postureThreshold = 5;
+    private int eyeTimeThresholdValue = 60;
 
     // 音频播放器
     private MediaPlayer mediaPlayer;
 
-    // 记录上一次的状态
+    // 状态记录
     private boolean lastLightNormal = true;
     private boolean lastPostureNormal = true;
-    private boolean lastEyeNormal = true;
+    private boolean lastEyeTimeNormal = true;
+
+    // 历史数据
+    private List<HistoryRecord> historyRecords = new ArrayList<>();
+    private SharedPreferences sharedPreferences;
+    private static final String PREFS_NAME = "EyeProtectionPrefs";
+    private static final String HISTORY_KEY = "history_records";
+
+    // 统计数据
+    private int todayTotalSeconds = 0;
+    private int todayWarningTimes = 0;
+    private int todaySessionCount = 0;
+    private String currentDate;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
+        // 初始化Handler（在主线程）
+        mainHandler = new Handler(Looper.getMainLooper());
+
+        // 初始化线程池
+        mqttExecutor = Executors.newSingleThreadExecutor();
+
+        // 初始化数据
+        initData();
+
+        // 初始化UI
+        initUI();
+
+        // 初始化MQTT（在后台线程）
+        initMQTTAsync();
+
+        // 检查权限
+        checkPermissions();
+    }
+
+    private void initData() {
+        sharedPreferences = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+        loadHistoryData();
+        loadThresholds();
+        currentDate = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(new Date());
+    }
+
+    private void initUI() {
+        // 绑定视图
+        bindViews();
+
+        // 更新阈值显示
+        updateThresholdDisplay();
+
+        // 初始化手势识别
+        initGestureDetector();
+
+        // 初始化卡片双击监听
+        setupCardDoubleTapListeners();
+
+        // 初始化历史列表
+        initHistoryList();
+
+        // 设置底部导航
+        setupBottomNavigation();
+
         // 初始化音频播放器
         initMediaPlayer();
+    }
 
-        // Initialize MQTT
-        init();
-        startReconnect();
-
-        // Initialize UI components
+    private void bindViews() {
         lightIntensityText = findViewById(R.id.lightIntensityText);
         postureDistanceText = findViewById(R.id.postureDistanceText);
-        eyeDistanceText = findViewById(R.id.eyeDistanceText);
+        eyeTimeText = findViewById(R.id.eyeTimeText);
         warningStatusText = findViewById(R.id.warningStatusText);
 
-        // 初始化 GestureDetector
+        lightIntensityThreshold = findViewById(R.id.lightIntensityThreshold);
+        postureDistanceThreshold = findViewById(R.id.postureDistanceThreshold);
+        eyeTimeThreshold = findViewById(R.id.eyeTimeThreshold);
+
+        todayTotalTime = findViewById(R.id.todayTotalTime);
+        todayWarningCount = findViewById(R.id.todayWarningCount);
+        todayAverageTime = findViewById(R.id.todayAverageTime);
+
+        historyRecyclerView = findViewById(R.id.historyRecyclerView);
+    }
+
+    private void initGestureDetector() {
         gestureDetector = new GestureDetector(this, new GestureDetector.SimpleOnGestureListener() {
             @Override
             public boolean onDoubleTap(MotionEvent e) {
-                // 查找点击的卡片
-                for (int cardId : new int[]{R.id.lightIntensityCard, R.id.postureDistanceCard, R.id.eyeDistanceCard}) {
-                    CardView card = findViewById(cardId);
-                    if (isEventInsideView(e, card)) {
-                        // 获取当前卡片的阈值 TextView
-                        TextView thresholdView = null;
-                        String cardIdName = getResources().getResourceEntryName(cardId); // 获取资源名称
-                        switch (cardIdName) {
-                            case "lightIntensityCard":
-                                thresholdView = findViewById(R.id.lightIntensityThreshold);
-                                break;
-                            case "postureDistanceCard":
-                                thresholdView = findViewById(R.id.postureDistanceThreshold);
-                                break;
-                            case "eyeDistanceCard":
-                                thresholdView = findViewById(R.id.eyeDistanceThreshold);
-                                break;
-                        }
+                handleCardDoubleTap(e);
+                return true;
+            }
+        });
+    }
 
-                        // 处理双击事件
-                        if (thresholdView != null) {
-                            String cardName = "";
-                            switch (cardIdName) {
-                                case "lightIntensityCard":
-                                    cardName = "光线强度";
-                                    break;
-                                case "postureDistanceCard":
-                                    cardName = "坐姿距离";
-                                    break;
-                                case "eyeDistanceCard":
-                                    cardName = "用眼距离";
-                                    break;
-                            }
-                            handleDoubleTap(thresholdView, cardName);
-                        }
-                        return true;
-                    }
+    private void setupCardDoubleTapListeners() {
+        int[] cardIds = {R.id.lightIntensityCard, R.id.postureDistanceCard, R.id.eyeTimeCard};
+        for (int cardId : cardIds) {
+            CardView card = findViewById(cardId);
+            card.setOnTouchListener((v, event) -> {
+                gestureDetector.onTouchEvent(event);
+                return true;
+            });
+        }
+    }
+
+    private void handleCardDoubleTap(MotionEvent e) {
+        int[] cardIds = {R.id.lightIntensityCard, R.id.postureDistanceCard, R.id.eyeTimeCard};
+        for (int cardId : cardIds) {
+            CardView card = findViewById(cardId);
+            if (isEventInsideView(e, card)) {
+                // 使用if-else代替switch
+                String cardName = "";
+                int currentThreshold = 0;
+                String unit = "";
+
+                if (cardId == R.id.lightIntensityCard) {
+                    cardName = "光线强度";
+                    currentThreshold = lightThreshold;
+                    unit = "lux";
+                } else if (cardId == R.id.postureDistanceCard) {
+                    cardName = "坐姿距离";
+                    currentThreshold = postureThreshold;
+                    unit = "cm";
+                } else if (cardId == R.id.eyeTimeCard) {
+                    cardName = "用眼时长";
+                    currentThreshold = eyeTimeThresholdValue;
+                    unit = "秒";
                 }
-                return false;
+
+                showThresholdDialog(cardId, cardName, currentThreshold, unit);
+                break;
             }
-        });
-
-        // 为每个卡片设置触摸事件监听器
-        setupCardDoubleTap(R.id.lightIntensityCard);
-        setupCardDoubleTap(R.id.postureDistanceCard);
-        setupCardDoubleTap(R.id.eyeDistanceCard);
-
-        // Create Handler to handle MQTT messages
-        handler = new Handler(msg -> {
-            switch (msg.what) {
-                case 3: // Received MQTT message
-                    String receivedMessage = msg.obj.toString();
-                    // Parse received message
-                    try {
-                        JSONObject jsonObject = new JSONObject(receivedMessage);
-                        handleReceivedData(jsonObject);
-                    } catch (Exception e) {
-                        e.printStackTrace();
-                    }
-                    break;
-                case 30: // MQTT connection failed
-                    Toast.makeText(MainActivity.this, "Connection failed", Toast.LENGTH_SHORT).show();
-                    updateConnectionStatus(false);
-                    break;
-                case 31: // MQTT connection succeeded
-                    Toast.makeText(MainActivity.this, "Connection successful", Toast.LENGTH_SHORT).show();
-                    updateConnectionStatus(true);
-                    try {
-                        client.subscribe(mqttSubTopic, 2);
-                    } catch (MqttException e) {
-                        e.printStackTrace();
-                    }
-                    break;
-            }
-            return true;
-        });
-    }
-
-    private void initMediaPlayer() {
-        // 初始化MediaPlayer
-        mediaPlayer = new MediaPlayer();
-    }
-
-    private void playAlertSound(int soundResource) {
-        try {
-            if (mediaPlayer.isPlaying()) {
-                mediaPlayer.stop();
-            }
-            mediaPlayer.reset();
-            mediaPlayer = MediaPlayer.create(this, soundResource);
-            mediaPlayer.setVolume(1.0f, 1.0f);
-            mediaPlayer.start();
-        } catch (Exception e) {
-            e.printStackTrace();
         }
     }
 
@@ -199,300 +234,477 @@ public class MainActivity extends AppCompatActivity {
         int y = location[1];
         int width = view.getWidth();
         int height = view.getHeight();
-        return event.getRawX() >= x && event.getRawX() <= x + width && event.getRawY() >= y && event.getRawY() <= y + height;
+        return event.getRawX() >= x && event.getRawX() <= x + width &&
+                event.getRawY() >= y && event.getRawY() <= y + height;
     }
 
-    private void init() {
+
+    private void showThresholdDialog(int cardId, String cardName, int currentThreshold, String unit) {
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        builder.setTitle("设置" + cardName + "阈值");
+
+        View dialogView = getLayoutInflater().inflate(R.layout.dialog_threshold_input, null);
+        EditText inputEditText = dialogView.findViewById(R.id.thresholdInput);
+        inputEditText.setText(String.valueOf(currentThreshold));
+
+        builder.setView(dialogView);
+
+        builder.setPositiveButton("确定", (dialog, which) -> {
+            String input = inputEditText.getText().toString().trim();
+            if (!input.isEmpty()) {
+                try {
+                    int newValue = Integer.parseInt(input);
+                    updateThreshold(cardId, cardName, newValue, unit);
+                } catch (NumberFormatException e) {
+                    Toast.makeText(this, "请输入有效数字", Toast.LENGTH_SHORT).show();
+                }
+            }
+        });
+
+        builder.setNegativeButton("取消", null);
+        builder.create().show();
+    }
+    private void updateThreshold(int cardId, String cardName, int newValue, String unit) {
+        if (cardId == R.id.lightIntensityCard) {
+            lightThreshold = newValue;
+            lightIntensityThreshold.setText("阈值: " + newValue + " " + unit);
+        } else if (cardId == R.id.postureDistanceCard) {
+            postureThreshold = newValue;
+            postureDistanceThreshold.setText("阈值: " + newValue + " " + unit);
+        } else if (cardId == R.id.eyeTimeCard) {
+            eyeTimeThresholdValue = newValue;
+            eyeTimeThreshold.setText("阈值: " + newValue + " " + unit);
+        }
+
+        saveThresholds();
+        sendThresholdsToDevice();
+        Toast.makeText(this, cardName + "阈值已更新", Toast.LENGTH_SHORT).show();
+    }
+    private void initHistoryList() {
+        historyRecyclerView.setLayoutManager(new LinearLayoutManager(this));
+        historyAdapter = new HistoryAdapter(historyRecords);
+        historyRecyclerView.setAdapter(historyAdapter);
+        updateTodayStatistics();
+    }
+
+    private void setupBottomNavigation() {
+        BottomNavigationView bottomNavigationView = findViewById(R.id.bottomNavigationView);
+        bottomNavigationView.setOnNavigationItemSelectedListener(item -> {
+            if (item.getItemId() == R.id.nav_home) {
+                findViewById(R.id.mainContent).setVisibility(View.VISIBLE);
+                findViewById(R.id.historyContent).setVisibility(View.GONE);
+                return true;
+            } else if (item.getItemId() == R.id.nav_history) {
+                findViewById(R.id.mainContent).setVisibility(View.GONE);
+                findViewById(R.id.historyContent).setVisibility(View.VISIBLE);
+                updateTodayStatistics();
+                historyAdapter.notifyDataSetChanged();
+                return true;
+            }
+            return false;
+        });
+    }
+
+    private void initMediaPlayer() {
+        mediaPlayer = new MediaPlayer();
+    }
+
+    private void playAlertSound(int soundResource) {
         try {
-            client = new MqttClient(host, mqttId, new MemoryPersistence());
-            options = new MqttConnectOptions();
-            options.setCleanSession(true);
-            options.setUserName(userName);
-            options.setPassword(passWord.toCharArray());
-            options.setConnectionTimeout(10);
-            options.setKeepAliveInterval(20);
-
-            client.setCallback(new MqttCallback() {
-                @Override
-                public void connectionLost(Throwable cause) {
-                    System.out.println("MQTT connection lost");
-                    updateConnectionStatus(false);
-                    // 连接丢失后，尝试重连
-                    MqttConnect();
-                }
-
-                @Override
-                public void deliveryComplete(IMqttDeliveryToken token) {
-                    System.out.println("Message delivery complete");
-                }
-
-                @Override
-                public void messageArrived(String topic, MqttMessage message) throws Exception {
-                    String messageStr = new String(message.getPayload(), Charset.forName("UTF-8"));
-                    Message msg = new Message();
-                    msg.what = 3;
-                    msg.obj = messageStr;
-                    handler.sendMessage(msg);
-                }
-            });
+            if (mediaPlayer.isPlaying()) {
+                mediaPlayer.stop();
+            }
+            mediaPlayer.reset();
+            mediaPlayer = MediaPlayer.create(this, soundResource);
+            mediaPlayer.setVolume(0.5f, 0.5f); // 降低音量避免突然大声
+            mediaPlayer.start();
         } catch (Exception e) {
             e.printStackTrace();
         }
     }
 
-    private void MqttConnect() {
-        new Thread(() -> {
+    private void initMQTTAsync() {
+        mqttExecutor.execute(() -> {
             try {
-                if (!client.isConnected()) {
-                    client.connect(options);
-                    Message msg = new Message();
-                    if (client.isConnected()) {
-                        msg.what = 31; // Connection successful
-                    } else {
-                        msg.what = 30; // Connection failed
+                // 使用唯一的clientId避免冲突
+                String uniqueClientId = mqttId + "_" + System.currentTimeMillis();
+                client = new MqttClient(host, uniqueClientId, new MemoryPersistence());
+
+                options = new MqttConnectOptions();
+                options.setCleanSession(true);
+                options.setUserName(userName);
+                options.setPassword(passWord.toCharArray());
+                options.setConnectionTimeout(10);
+                options.setKeepAliveInterval(60);
+                options.setAutomaticReconnect(true); // 启用自动重连
+
+                // 设置回调
+                client.setCallback(new MqttCallback() {
+                    @Override
+                    public void connectionLost(Throwable cause) {
+                        runOnUiThread(() -> {
+                            updateConnectionStatus(false);
+                            Toast.makeText(MainActivity.this, "连接断开，正在重连...", Toast.LENGTH_SHORT).show();
+                        });
                     }
-                    handler.sendMessage(msg);
+
+                    @Override
+                    public void deliveryComplete(IMqttDeliveryToken token) {
+                        // 消息发送完成
+                    }
+
+                    @Override
+                    public void messageArrived(String topic, MqttMessage message) {
+                        String messageStr = new String(message.getPayload(), StandardCharsets.UTF_8);
+                        handleMQTTMessage(messageStr);
+                    }
+                });
+
+                // 连接MQTT
+                connectMQTT();
+
+            } catch (Exception e) {
+                e.printStackTrace();
+                mainHandler.post(() -> {
+                    Toast.makeText(MainActivity.this, "MQTT初始化失败", Toast.LENGTH_SHORT).show();
+                    updateConnectionStatus(false);
+                });
+            }
+        });
+    }
+
+    private void connectMQTT() {
+        mqttExecutor.execute(() -> {
+            try {
+                if (client != null && !client.isConnected()) {
+                    client.connect(options);
+
+                    mainHandler.post(() -> {
+                        if (client.isConnected()) {
+                            updateConnectionStatus(true);
+                            Toast.makeText(MainActivity.this, "MQTT连接成功", Toast.LENGTH_SHORT).show();
+
+                            try {
+                                client.subscribe(mqttSubTopic, 1);
+                            } catch (MqttException e) {
+                                e.printStackTrace();
+                            }
+                        }
+                    });
                 }
             } catch (Exception e) {
                 e.printStackTrace();
-                Message msg = new Message();
-                msg.what = 30; // Connection failed
-                handler.sendMessage(msg);
+                mainHandler.post(() -> {
+                    updateConnectionStatus(false);
+                    Toast.makeText(MainActivity.this, "连接失败: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                });
+
+                // 3秒后重试
+                mainHandler.postDelayed(this::connectMQTT, 3000);
             }
-        }).start();
+        });
     }
 
-    private void startReconnect() {
-        scheduler = Executors.newSingleThreadScheduledExecutor();
-        scheduler.scheduleAtFixedRate(() -> {
-            if (!client.isConnected()) {
-                MqttConnect();
-            }
-        }, 0, 30, TimeUnit.SECONDS); // 将重连间隔调整为 30 秒
-    }
-
-    private void handleReceivedData(JSONObject jsonObject) {
+    private void handleMQTTMessage(String message) {
         try {
-            // 解析传感器数据
+            JSONObject jsonObject = new JSONObject(message);
+
+            // 解析数据
             int light = jsonObject.optInt("light", 0);
-            int postureDist = jsonObject.optInt("posture_dist", 0);
-            int eyeDist = jsonObject.optInt("eye_dist", 0);
-            int warning = jsonObject.optInt("warning", 0);
+            int csbVal = jsonObject.optInt("csb_val", 0);
+            int elapsedSeconds = jsonObject.optInt("elapsed_seconds", 0);
 
-            // 更新UI
-            runOnUiThread(() -> {
-                lightIntensityText.setText(light + " lux");
-                postureDistanceText.setText(postureDist + " cm");
-                eyeDistanceText.setText(eyeDist + " cm");
+            // 更新数据（在UI线程）
+            mainHandler.post(() -> updateUIWithSensorData(light, csbVal, elapsedSeconds));
 
-                String warningStatus = warning == 1 ? "警告" : "正常";
-                int warningColor = warning == 1 ? getResources().getColor(android.R.color.holo_red_dark) :
-                        getResources().getColor(android.R.color.holo_green_dark);
-                warningStatusText.setText(warningStatus);
-                warningStatusText.setTextColor(warningColor);
-
-                // 检查是否超过阈值并显示警告图标和更新状态指示器
-                checkThreshold(light, postureDist, eyeDist, warning);
-                updateStatusIndicators(light, postureDist, eyeDist);
-
-                // 检查状态变化并播放报警音
-                checkStatusChangeAndPlaySound(light, postureDist, eyeDist);
-            });
-
-        } catch (Exception e) {
+        } catch (JSONException e) {
             e.printStackTrace();
         }
     }
 
-    private void checkStatusChangeAndPlaySound(int light, int postureDist, int eyeDist) {
-        // 检查当前状态
-        boolean currentLightNormal = light >= lightThreshold;
-        boolean currentPostureNormal = postureDist >= postureThreshold;
-        boolean currentEyeNormal = eyeDist >= eyeThreshold;
+    private void updateUIWithSensorData(int light, int csbVal, int elapsedSeconds) {
+        // 更新文本显示
+        lightIntensityText.setText(light + " lux");
+        postureDistanceText.setText(csbVal + " cm");
+        eyeTimeText.setText(elapsedSeconds + " 秒");
 
-        // 检查光线状态变化（正常→异常）
-        if (lastLightNormal && !currentLightNormal) {
-            playAlertSound(R.raw.alert_1); // 播放1.mp3
+        // 检查警告状态
+        boolean lightWarning = light < lightThreshold;
+        boolean postureWarning = csbVal < postureThreshold;
+        boolean eyeTimeWarning = elapsedSeconds > eyeTimeThresholdValue;
+        boolean hasWarning = lightWarning || postureWarning || eyeTimeWarning;
+
+        // 更新警告状态
+        String warningStatus = hasWarning ? "警告" : "正常";
+        int warningColor = hasWarning ? getResources().getColor(android.R.color.holo_red_dark) :
+                getResources().getColor(android.R.color.holo_green_dark);
+        warningStatusText.setText(warningStatus);
+        warningStatusText.setTextColor(warningColor);
+
+        // 更新警告图标
+        updateWarningIcons(lightWarning, postureWarning, eyeTimeWarning);
+
+        // 更新状态指示器
+        updateStatusIndicators(lightWarning, postureWarning, eyeTimeWarning);
+
+        // 检查状态变化并播放声音
+        checkStatusChange(lightWarning, postureWarning, eyeTimeWarning);
+
+        // 更新统计数据
+        updateStatistics(elapsedSeconds, light, csbVal);
+    }
+
+    private void updateWarningIcons(boolean lightWarning, boolean postureWarning, boolean eyeTimeWarning) {
+        ImageView lightAlertIcon = findViewById(R.id.lightIntensityAlertIcon);
+        ImageView postureAlertIcon = findViewById(R.id.postureDistanceAlertIcon);
+        ImageView eyeTimeAlertIcon = findViewById(R.id.eyeTimeAlertIcon);
+        ImageView warningAlertIcon = findViewById(R.id.warningStatusAlertIcon);
+
+        lightAlertIcon.setVisibility(lightWarning ? View.VISIBLE : View.GONE);
+        postureAlertIcon.setVisibility(postureWarning ? View.VISIBLE : View.GONE);
+        eyeTimeAlertIcon.setVisibility(eyeTimeWarning ? View.VISIBLE : View.GONE);
+        warningAlertIcon.setVisibility(lightWarning || postureWarning || eyeTimeWarning ? View.VISIBLE : View.GONE);
+    }
+
+    private void updateStatusIndicators(boolean lightWarning, boolean postureWarning, boolean eyeTimeWarning) {
+        View lightStatus = findViewById(R.id.lightIntensityStatus);
+        View postureStatus = findViewById(R.id.postureDistanceStatus);
+        View eyeStatus = findViewById(R.id.eyeTimeStatus);
+        View warningStatus = findViewById(R.id.warningStatusIndicator);
+
+        lightStatus.setBackgroundResource(lightWarning ? R.drawable.circle_warning : R.drawable.circle_normal);
+        postureStatus.setBackgroundResource(postureWarning ? R.drawable.circle_warning : R.drawable.circle_normal);
+        eyeStatus.setBackgroundResource(eyeTimeWarning ? R.drawable.circle_warning : R.drawable.circle_normal);
+        warningStatus.setBackgroundResource(lightWarning || postureWarning || eyeTimeWarning ?
+                R.drawable.circle_warning : R.drawable.circle_normal);
+    }
+
+    private void checkStatusChange(boolean currentLightWarning, boolean currentPostureWarning, boolean currentEyeTimeWarning) {
+        // 检查状态变化
+        if (lastLightNormal && currentLightWarning) {
+            playAlertSound(R.raw.alert_1);
             Toast.makeText(this, "光线强度异常！", Toast.LENGTH_SHORT).show();
         }
 
-        // 检查坐姿状态变化（正常→异常）
-        if (lastPostureNormal && !currentPostureNormal) {
-            playAlertSound(R.raw.alert_2); // 播放2.mp3
+        if (lastPostureNormal && currentPostureWarning) {
+            playAlertSound(R.raw.alert_2);
             Toast.makeText(this, "坐姿距离异常！", Toast.LENGTH_SHORT).show();
         }
 
-        // 检查用眼距离状态变化（正常→异常）
-        if (lastEyeNormal && !currentEyeNormal) {
-            playAlertSound(R.raw.alert_3); // 播放3.mp3
-            Toast.makeText(this, "用眼距离异常！", Toast.LENGTH_SHORT).show();
+        if (lastEyeTimeNormal && currentEyeTimeWarning) {
+            playAlertSound(R.raw.alert_3);
+            Toast.makeText(this, "用眼时长过长！", Toast.LENGTH_SHORT).show();
         }
 
-        // 更新上一次的状态记录
-        lastLightNormal = currentLightNormal;
-        lastPostureNormal = currentPostureNormal;
-        lastEyeNormal = currentEyeNormal;
+        // 更新状态记录
+        lastLightNormal = !currentLightWarning;
+        lastPostureNormal = !currentPostureWarning;
+        lastEyeTimeNormal = !currentEyeTimeWarning;
     }
 
-    private void checkThreshold(int light, int postureDist, int eyeDist, int warning) {
-        // 获取警告图标
-        ImageView lightAlertIcon = findViewById(R.id.lightIntensityAlertIcon);
-        ImageView postureAlertIcon = findViewById(R.id.postureDistanceAlertIcon);
-        ImageView eyeAlertIcon = findViewById(R.id.eyeDistanceAlertIcon);
-        ImageView warningAlertIcon = findViewById(R.id.warningStatusAlertIcon);
+    private void updateStatistics(int elapsedSeconds, int light, int csbVal) {
+        todayTotalSeconds = elapsedSeconds;
 
-        // 检查并显示警告图标
-        lightAlertIcon.setVisibility(light < lightThreshold ? View.VISIBLE : View.GONE);
-        postureAlertIcon.setVisibility(postureDist < postureThreshold ? View.VISIBLE : View.GONE);
-        eyeAlertIcon.setVisibility(eyeDist < eyeThreshold ? View.VISIBLE : View.GONE);
-        warningAlertIcon.setVisibility(warning == 1 ? View.VISIBLE : View.GONE);
+        // 检查是否有警告
+        if (light < lightThreshold || csbVal < postureThreshold || elapsedSeconds > eyeTimeThresholdValue) {
+            todayWarningTimes++;
+        }
+
+        updateTodayStatistics();
     }
 
-    private void setupCardDoubleTap(int cardId) {
-        CardView card = findViewById(cardId);
-        // 为每个卡片设置触摸事件监听器
-        card.setOnTouchListener((v, event) -> {
-            // 将触摸事件传递给 GestureDetector
-            gestureDetector.onTouchEvent(event);
-            return true; // 返回 true 表示事件已被处理
-        });
+    private void updateTodayStatistics() {
+        int totalMinutes = todayTotalSeconds / 60;
+        int averageMinutes = todaySessionCount > 0 ? totalMinutes / todaySessionCount : 0;
+
+        todayTotalTime.setText("总时长: " + totalMinutes + " 分钟");
+        todayWarningCount.setText("警告次数: " + todayWarningTimes + " 次");
+        todayAverageTime.setText("平均用眼: " + averageMinutes + " 分钟/次");
     }
 
-    private void handleDoubleTap(TextView thresholdView, String cardName) {
-        // 创建对话框
-        android.app.AlertDialog.Builder builder = new android.app.AlertDialog.Builder(this);
-        builder.setTitle("设置 " + cardName + " 阈值");
-        builder.setMessage("请输入新的阈值：");
+    private void sendThresholdsToDevice() {
+        mqttExecutor.execute(() -> {
+            try {
+                JSONObject thresholdData = new JSONObject();
+                thresholdData.put("light_yuzi", lightThreshold);
+                thresholdData.put("csb_yuzi", postureThreshold);
+                thresholdData.put("eye_yuzi", eyeTimeThresholdValue);
 
-        // 自定义对话框布局
-        View dialogView = getLayoutInflater().inflate(R.layout.dialog_threshold_input, null);
-        builder.setView(dialogView);
+                if (client != null && client.isConnected()) {
+                    MqttMessage message = new MqttMessage(thresholdData.toString().getBytes(StandardCharsets.UTF_8));
+                    message.setQos(1);
+                    client.publish(mqttPubTopic, message);
 
-        // 获取输入框
-        EditText inputEditText = dialogView.findViewById(R.id.thresholdInput);
-
-        builder.setPositiveButton("确定", (dialog, which) -> {
-            if (isClickable) {
-                isClickable = false; // 禁止再次点击
-                // 一段时间后允许再次点击
-                new Handler().postDelayed(() -> isClickable = true, 500);
-
-                // 获取用户输入的值
-                String newThreshold = inputEditText.getText().toString().trim();
-                if (!newThreshold.isEmpty()) {
-                    int thresholdValue = Integer.parseInt(newThreshold);
-                    thresholdView.setText("阈值: " + newThreshold + (cardName.equals("光线强度") ? " lux" : " cm"));
-
-                    // 根据卡片名称更新对应的阈值
-                    switch (cardName) {
-                        case "光线强度":
-                            lightThreshold = thresholdValue;
-                            break;
-                        case "坐姿距离":
-                            postureThreshold = thresholdValue;
-                            break;
-                        case "用眼距离":
-                            eyeThreshold = thresholdValue;
-                            break;
-                    }
-
-                    // 创建JSON对象并发送新的阈值
-                    JSONObject thresholdData = new JSONObject();
-                    try {
-                        thresholdData.put("light_th", lightThreshold);
-                        thresholdData.put("posture_th", postureThreshold);
-                        thresholdData.put("eye_th", eyeThreshold);
-
-                        // 发送MQTT消息
-                        if (client != null && client.isConnected()) {
-                            MqttMessage message = new MqttMessage(thresholdData.toString().getBytes(Charset.forName("UTF-8")));
-                            client.publish(mqttPubTopic, message);
-                            Toast.makeText(MainActivity.this, "阈值已更新并发送", Toast.LENGTH_SHORT).show();
-                        } else {
-                            Toast.makeText(MainActivity.this, "MQTT未连接，无法发送阈值", Toast.LENGTH_SHORT).show();
-                        }
-                    } catch (JSONException | MqttException e) {
-                        e.printStackTrace();
-                        Toast.makeText(MainActivity.this, "发送阈值失败", Toast.LENGTH_SHORT).show();
-                    }
-
-                    dialog.dismiss(); // 关闭对话框
-                } else {
-                    Toast.makeText(MainActivity.this, "输入的阈值不能为空", Toast.LENGTH_SHORT).show();
+                    mainHandler.post(() ->
+                            Toast.makeText(MainActivity.this, "阈值已发送到设备", Toast.LENGTH_SHORT).show());
                 }
+            } catch (Exception e) {
+                e.printStackTrace();
+                mainHandler.post(() ->
+                        Toast.makeText(MainActivity.this, "发送失败", Toast.LENGTH_SHORT).show());
             }
         });
-
-        builder.setNegativeButton("取消", (dialog, which) -> {
-            dialog.dismiss(); // 关闭对话框
-        });
-        android.app.AlertDialog dialog = builder.create();
-        dialog.show();
     }
 
-    // 更新连接状态显示
     private void updateConnectionStatus(boolean isConnected) {
-        runOnUiThread(() -> {
-            View connectionStatus = findViewById(R.id.connectionStatus);
-            TextView connectionStatusText = findViewById(R.id.connectionStatusText);
+        View connectionStatus = findViewById(R.id.connectionStatus);
+        TextView connectionStatusText = findViewById(R.id.connectionStatusText);
 
-            if (isConnected) {
-                connectionStatus.setBackgroundResource(R.drawable.circle_online);
-                connectionStatusText.setText("在线");
-            } else {
-                connectionStatus.setBackgroundResource(R.drawable.circle_offline);
-                connectionStatusText.setText("离线");
-            }
-        });
+        if (isConnected) {
+            connectionStatus.setBackgroundResource(R.drawable.circle_online);
+            connectionStatusText.setText("在线");
+        } else {
+            connectionStatus.setBackgroundResource(R.drawable.circle_offline);
+            connectionStatusText.setText("离线");
+        }
     }
 
-    // 更新状态指示器
-    private void updateStatusIndicators(int light, int postureDist, int eyeDist) {
-        runOnUiThread(() -> {
-            // 更新光线强度状态
-            View lightStatus = findViewById(R.id.lightIntensityStatus);
-            lightStatus.setBackgroundResource(light < lightThreshold ?
-                    R.drawable.circle_warning : R.drawable.circle_normal);
+    private void updateThresholdDisplay() {
+        lightIntensityThreshold.setText("阈值: " + lightThreshold + " lux");
+        postureDistanceThreshold.setText("阈值: " + postureThreshold + " cm");
+        eyeTimeThreshold.setText("阈值: " + eyeTimeThresholdValue + " 秒");
+    }
 
-            // 更新坐姿距离状态
-            View postureStatus = findViewById(R.id.postureDistanceStatus);
-            postureStatus.setBackgroundResource(postureDist < postureThreshold ?
-                    R.drawable.circle_warning : R.drawable.circle_normal);
+    private void checkPermissions() {
+        String[] permissions = {
+                Manifest.permission.INTERNET,
+                Manifest.permission.ACCESS_NETWORK_STATE,
+                Manifest.permission.WAKE_LOCK
+        };
 
-            // 更新用眼距离状态
-            View eyeStatus = findViewById(R.id.eyeDistanceStatus);
-            eyeStatus.setBackgroundResource(eyeDist < eyeThreshold ?
-                    R.drawable.circle_warning : R.drawable.circle_normal);
+        List<String> permissionsToRequest = new ArrayList<>();
+        for (String permission : permissions) {
+            if (ActivityCompat.checkSelfPermission(this, permission) != PackageManager.PERMISSION_GRANTED) {
+                permissionsToRequest.add(permission);
+            }
+        }
 
-            // 更新警告状态指示器
-            View warningStatus = findViewById(R.id.warningStatusIndicator);
-            boolean hasWarning = (light < lightThreshold) || (postureDist < postureThreshold) || (eyeDist < eyeThreshold);
-            warningStatus.setBackgroundResource(hasWarning ?
-                    R.drawable.circle_warning : R.drawable.circle_normal);
-        });
+        if (!permissionsToRequest.isEmpty()) {
+            ActivityCompat.requestPermissions(this,
+                    permissionsToRequest.toArray(new String[0]), 100);
+        }
+    }
+
+    // 数据存储方法
+    private void loadHistoryData() {
+        String historyJson = sharedPreferences.getString(HISTORY_KEY, "");
+        if (!historyJson.isEmpty()) {
+            Gson gson = new Gson();
+            historyRecords = gson.fromJson(historyJson, new TypeToken<List<HistoryRecord>>(){}.getType());
+        }
+        if (historyRecords == null) {
+            historyRecords = new ArrayList<>();
+        }
+    }
+
+    private void saveHistoryData() {
+        Gson gson = new Gson();
+        String historyJson = gson.toJson(historyRecords);
+        sharedPreferences.edit().putString(HISTORY_KEY, historyJson).apply();
+    }
+
+    private void loadThresholds() {
+        lightThreshold = sharedPreferences.getInt("light_threshold", 50);
+        postureThreshold = sharedPreferences.getInt("posture_threshold", 5);
+        eyeTimeThresholdValue = sharedPreferences.getInt("eye_time_threshold", 60);
+    }
+
+    private void saveThresholds() {
+        sharedPreferences.edit()
+                .putInt("light_threshold", lightThreshold)
+                .putInt("posture_threshold", postureThreshold)
+                .putInt("eye_time_threshold", eyeTimeThresholdValue)
+                .apply();
     }
 
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        // 释放MediaPlayer资源
+
+        // 释放资源
         if (mediaPlayer != null) {
             if (mediaPlayer.isPlaying()) {
                 mediaPlayer.stop();
             }
             mediaPlayer.release();
-            mediaPlayer = null;
         }
 
-        // 关闭MQTT连接和调度器
-        if (scheduler != null && !scheduler.isShutdown()) {
-            scheduler.shutdown();
+        if (mqttExecutor != null && !mqttExecutor.isShutdown()) {
+            mqttExecutor.shutdown();
         }
+
+        if (reconnectExecutor != null && !reconnectExecutor.isShutdown()) {
+            reconnectExecutor.shutdown();
+        }
+
         if (client != null && client.isConnected()) {
             try {
                 client.disconnect();
             } catch (MqttException e) {
                 e.printStackTrace();
+            }
+        }
+    }
+
+    // 历史记录数据类
+    private static class HistoryRecord {
+        String date;
+        String startTime;
+        int duration;
+        int warningCount;
+        int lightValue;
+    }
+
+    // 历史记录适配器
+    private class HistoryAdapter extends RecyclerView.Adapter<HistoryAdapter.ViewHolder> {
+        private List<HistoryRecord> records;
+
+        public HistoryAdapter(List<HistoryRecord> records) {
+            this.records = records;
+        }
+
+        @NonNull
+        @Override
+        public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+            View view = LayoutInflater.from(parent.getContext())
+                    .inflate(R.layout.item_history_record, parent, false);
+            return new ViewHolder(view);
+        }
+
+        @Override
+        public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
+            HistoryRecord record = records.get(position);
+
+            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault());
+            holder.dateText.setText(record.date + " " + record.startTime);
+            holder.timeText.setText("用时: " + record.duration + " 分钟");
+            holder.warningsText.setText("警告: " + record.warningCount + " 次");
+            holder.lightText.setText("光线: " + record.lightValue + " lux");
+
+            if (record.warningCount == 0) {
+                holder.statusText.setText("正常");
+                holder.statusText.setTextColor(getResources().getColor(android.R.color.holo_green_dark));
+            } else {
+                holder.statusText.setText("异常");
+                holder.statusText.setTextColor(getResources().getColor(android.R.color.holo_red_dark));
+            }
+        }
+
+        @Override
+        public int getItemCount() {
+            return records.size();
+        }
+
+        public class ViewHolder extends RecyclerView.ViewHolder {
+            TextView dateText, timeText, warningsText, lightText, statusText;
+
+            public ViewHolder(@NonNull View itemView) {
+                super(itemView);
+                dateText = itemView.findViewById(R.id.recordDate);
+                timeText = itemView.findViewById(R.id.recordTime);
+                warningsText = itemView.findViewById(R.id.recordWarnings);
+                lightText = itemView.findViewById(R.id.recordLight);
+                statusText = itemView.findViewById(R.id.recordStatus);
             }
         }
     }
